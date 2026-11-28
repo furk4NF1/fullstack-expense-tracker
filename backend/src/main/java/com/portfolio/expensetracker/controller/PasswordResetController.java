@@ -17,12 +17,12 @@ public class PasswordResetController {
     public PasswordResetController(PasswordResetService service) { this.service=service; }
     @PostMapping("/forgot-password")
     public Map<String,String> forgot(@Valid @RequestBody ForgotRequest body, HttpServletRequest request) {
-        service.request(body.email(),request.getRemoteAddr());
-        return Map.of("message","Bu e-posta adresiyle etkin bir hesap varsa sıfırlama bağlantısı gönderilecek. Gelen kutunu ve spam klasörünü kontrol et.");
+        service.request(body.email(),request.getRemoteAddr(),com.portfolio.expensetracker.config.Messages.english());
+        return Map.of("message",com.portfolio.expensetracker.config.Messages.text("Bu e-posta adresiyle etkin bir hesap varsa sıfırlama bağlantısı gönderilecek. Gelen kutunu ve spam klasörünü kontrol et."));
     }
     @PostMapping("/reset-password")
     public Map<String,String> reset(@Valid @RequestBody ResetRequest body, HttpServletRequest request) {
         service.reset(body.token(),body.password(),request.getRemoteAddr());
-        return Map.of("message","Şifren yenilendi. Yeni şifrenle giriş yapabilirsin.");
+        return Map.of("message",com.portfolio.expensetracker.config.Messages.text("Şifren yenilendi. Yeni şifrenle giriş yapabilirsin."));
     }
 }

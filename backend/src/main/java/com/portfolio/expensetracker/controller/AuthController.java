@@ -78,7 +78,7 @@ public class AuthController {
             return ResponseEntity.ok(new UserResponse(user.getId(), user.getEmail()));
         } catch (AuthenticationException exception) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("message", "E-posta ya da şifre hatalı."));
+                    .body(Map.of("message", com.portfolio.expensetracker.config.Messages.text("E-posta ya da şifre hatalı.")));
         }
     }
 

@@ -1,171 +1,168 @@
-# Kişisel Gelir-Gider Takipçisi
+# Full-stack Expense Tracker
 
-React, Java Spring Boot ve PostgreSQL ile hazırlanan katmanlı bir web uygulaması. Gelir ve gider kayıtları tarih ve kategoriyle saklanır; seçilen ayın toplamı ve kategori dağılımı gösterilir.
+English | [Türkçe](README.tr.md)
 
-## Özellikler
+A personal finance application built with **Java Spring Boot, React and PostgreSQL**. Track income and expenses, set monthly category budgets, manage recurring transactions and follow savings goals. The interface, API messages and password recovery emails support **English and Turkish**.
 
-- Gelir ve gider ekleme, düzenleme ve silme
-- Kategori ekleme, adını ve rengini düzenleme
-- Kullanılmayan kategorileri silme; harcama veya bütçede kullanılan kategoriler korunur
-- Kategori ve tarihe göre aylık kayıt listesi
-- Aylık gelir, gider ve net bakiye özeti
-- Gelir ve giderlerin önceki aya göre yüzde değişimi ve net bakiye karşılaştırması
-- Kategori bazında aylık dağılım
-- Yıla göre aylık gelir-gider grafiği ve yıllık toplamlar
-- İşlem açıklamasına veya kategorisine göre arama ve gelir/gider filtresi
-- İşlem listesinde kategori filtresi ve tüm filtreleri tek tıkla temizleme
-- Her ay ve kategori için ayrı harcama bütçesi ve limit aşımı uyarısı
-- Maaş veya kira gibi aylık tekrarlanan işlemleri tanımlama ve seçilen aya uygulama
-- Seçili ayın işlem kayıtlarını Excel uyumlu CSV dosyası olarak indirme
-- Form doğrulama ve anlaşılır API hata yanıtları
-- E-posta ve parola ile hesap oluşturma, güvenli oturum açma ve çıkış
-- Her hesabın yalnızca kendi kategori, gelir-gider ve bütçe kayıtlarına erişmesi
-- PostgreSQL’de kalıcı veri saklama ve Flyway ile şema oluşturma
-- React ve Spring Boot katmanlarının ayrı tutulması
+## Features
 
-## Teknolojiler
+- Account registration, session-based sign-in and sign-out
+- Ownership checks for each account's financial records
+- Income and expense creation, editing, deletion, search and category filtering
+- Monthly totals, previous-month comparisons and annual charts
+- Category budgets with overspending indicators
+- Monthly recurring templates with duplicate prevention
+- Savings goals with target dates, progress and editable saved totals
+- Monthly and annual CSV exports
+- Email password recovery with expiring, single-use links
+- Persistent language preference, localized dates, numbers and labels
 
-- Java 17, Spring Boot 4.1, Spring Security, Spring Web MVC, Spring Data JPA
-- React 19 ve Vite 7
-- PostgreSQL 18
-- Docker Compose
+All amounts remain in **TRY (Turkish lira)**. Changing the language does not convert currencies or translate user-entered descriptions, category names or goals.
 
-## Katmanlar
+## Stack and architecture
+
+Java 17 · Spring Boot 4.1 · Spring Security · Spring Data JPA · React 19 · Vite 7 · PostgreSQL 18 · Flyway · Docker Compose
 
 ```text
-React: component → API client
-Spring Boot: controller → service → repository → PostgreSQL
-                                   ↘ entity / DTO
+React components → API client → controllers → services → repositories → PostgreSQL
+                                              ↘ DTOs / entities
 ```
 
-Controller HTTP isteklerini alır, service iş kurallarını uygular, repository veritabanına erişir. Entity sınıfları veritabanı kayıtlarını; DTO sınıfları ise API’ye giren ve çıkan verileri temsil eder.
+Controllers handle HTTP requests, services enforce business rules, and repositories handle persistence. Password recovery also uses Spring JDBC for atomic token consumption and account locking.
 
-## Başlatma
-
-En kolay yöntem [Docker Desktop’ı Windows’a kurduktan](https://docs.docker.com/desktop/setup/install/windows-install/) sonra proje klasöründe terminal açıp şu komutu çalıştırmaktır:
+## Run with Docker
 
 ```bash
 docker compose up --build
 ```
 
-İlk çalıştırmada gerekli Docker görüntüleri indirilir ve proje derlenir. Hazır olunca uygulama `http://localhost:5173` adresinde, API ise `http://localhost:8080/api` adresinde açılır. Durdurmak için terminalde `Ctrl+C` tuşlarına basıp ardından `docker compose down` çalıştır.
+Open **http://localhost:5173**. The API runs at **http://localhost:8080/api**. Data persists in a Docker volume. Stop with Ctrl+C and `docker compose down`.
 
-Docker kullanmadan parçaları ayrı ayrı çalıştırmak için Java 17 veya üzeri ve Maven 3.6.3+, Node.js 20.19+ (npm ile) ve PostgreSQL 18 gerekir. PostgreSQL için `expense_tracker` adlı veritabanı oluştur; backend varsayılan olarak `expense_user` / `expense_password` bilgileriyle `localhost:5432` adresine bağlanır. İstersen bağlantı bilgilerini `DB_URL`, `DB_USER` ve `DB_PASSWORD` ortam değişkenleriyle değiştirebilirsin.
+## Run without Docker
 
-İlk açılışta Flyway mevcut kayıtları koruyarak hesap tablolarını oluşturur. İlk oluşturulan hesap mevcut kategorileri, işlemleri ve bütçeleri devralır; sonraki hesaplar kendilerine ait varsayılan kategorilerle başlar. Her API isteği oturumdaki hesapla sınırlandırılır. Parolalar BCrypt ile özetlenir, oturum çerezi HttpOnly/SameSite ayarlarıyla gönderilir ve değişiklik yapan isteklerde CSRF koruması kullanılır. Veritabanı verileri Docker volume içinde tutulur.
+Install Java 17+, Maven 3.6.3+, a Node.js version supported by Vite 7 and PostgreSQL 18. Create a database and application user, or configure an existing database using the environment variables below.
 
-## API uçları
-
-| İşlem | Uç |
+| Variable | Local default |
 | --- | --- |
-| CSRF anahtarını al | `GET /api/auth/csrf` |
-| Hesap oluştur | `POST /api/auth/register` |
-| Oturum aç | `POST /api/auth/login` |
-| Açık oturumu getir | `GET /api/auth/me` |
-| Oturumu kapat | `POST /api/auth/logout` |
-| Düzenli işlemleri listele veya oluştur | `GET /api/recurring-transactions`, `POST /api/recurring-transactions` |
-| Düzenli işlemi düzenle veya sil | `PUT /api/recurring-transactions/{id}`, `DELETE /api/recurring-transactions/{id}` |
-| Düzenli işlemleri seçili aya uygula | `POST /api/recurring-transactions/apply?month=2026-11` |
-| Kategorileri listele | `GET /api/categories` |
-| Kategori ekle | `POST /api/categories` |
-| Kategori düzenle | `PUT /api/categories/{id}` |
-| Kullanılmayan kategoriyi sil | `DELETE /api/categories/{id}` |
-| Masrafları listele | `GET /api/expenses?month=2026-11` |
-| Aylık özeti getir | `GET /api/expenses/summary?month=2026-11` |
-| Yıllık özeti getir | `GET /api/expenses/annual-summary?year=2026` |
-| Aylık kategori bütçelerini listele | `GET /api/budgets?month=2026-11` |
-| Kategori bütçesi belirle veya güncelle | `PUT /api/budgets/{categoryId}?month=2026-11` |
-| Kategori bütçesini kaldır | `DELETE /api/budgets/{categoryId}?month=2026-11` |
-| Masraf ekle | `POST /api/expenses` |
-| Masraf düzenle | `PUT /api/expenses/{id}` |
-| Masraf sil | `DELETE /api/expenses/{id}` |
+| DB_URL | jdbc:postgresql://localhost:5432/expense_tracker |
+| DB_USER | expense_user |
+| DB_PASSWORD | expense_password |
+| SERVER_PORT | 8080 |
+| SERVER_ADDRESS | 127.0.0.1 |
 
-Hesap oluşturma ve giriş istekleri `email` ve `password` alanlarını kullanır. Yeni parolalar en az 10 karakter olmalıdır. `POST`, `PUT` ve `DELETE` çağrılarından önce CSRF anahtarı `GET /api/auth/csrf` üzerinden alınır; React istemcisi bunu otomatik yapar.
+For a fresh local database, an administrator can run:
 
-Aylık tekrarlanan işlemler kullanıcı tarafından seçilen aya uygulanır; otomatik zamanlama yapılmaz. Bir şablon aynı aya tekrar uygulanırsa ikinci bir kayıt oluşturulmaz. Ayda bulunmayan günler ayın son gününe alınır. Şablonu silmek önceden oluşturulmuş işlemleri silmez.
+```sql
+CREATE USER expense_user WITH PASSWORD 'expense_password';
+CREATE DATABASE expense_tracker OWNER expense_user;
+```
 
-`POST /api/expenses` için örnek JSON:
+These default credentials are for local development. Start the backend:
+
+```bash
+cd backend
+mvn spring-boot:run
+```
+
+In a second terminal, start the frontend:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Open **http://localhost:5173**. The frontend proxies API requests to port 8080. To preview a production build:
+
+```bash
+npm run build -- --configLoader runner
+npm run preview -- --configLoader runner --port 4173
+```
+
+Keep the backend running while using the frontend.
+
+## Accounts and existing data
+
+Flyway updates the schema on startup. The first real account registered adopts legacy financial data; later accounts receive their own default categories. This migration is intended for a local, single-owner installation: register the intended owner before exposing the application.
+
+Passwords are hashed with BCrypt. Sessions use HttpOnly, SameSite cookies and mutations require a CSRF token. Each account sees only its own records. Resetting a password invalidates previous sessions on their next request.
+
+## English and Turkish
+
+Use **Language / Dil** at the top of the page. Switching languages preserves the session and form drafts. The preference is saved in browser local storage. Turkish browsers start in Turkish; other languages start in English.
+
+- The frontend sends `Accept-Language: en` or `tr` with API requests.
+- The server falls back to Turkish when no supported language is requested.
+- Recovery emails use the request language; the link selects that language on the reset screen.
+- New default categories use the registration language. Existing names remain unchanged.
+- CSV exports use translated headers, localized amounts and semicolons in both languages. Dates use DD.MM.YYYY in Turkish and YYYY-MM-DD in English.
+- Native date/month picker controls may follow the browser or operating system language; report labels and exported dates follow the selected app language.
+- Frontend translations are in `frontend/src/locales/en.json`, keyed by the original Turkish copy. Backend messages are in `config/Messages.java`.
+
+## Password recovery email
+
+Delivery is **disabled by default**. Configure an SMTP provider and restart the backend:
+
+| Variable | Value |
+| --- | --- |
+| PASSWORD_RESET_ENABLED | true |
+| PASSWORD_RESET_BASE_URL | http://localhost:4173/ for preview; http://localhost:5173/ for development |
+| PASSWORD_RESET_FROM | Sender email address |
+| SMTP_HOST | Provider host, e.g. smtp.gmail.com |
+| SMTP_PORT | 587 by default |
+| SMTP_USERNAME / SMTP_PASSWORD | Sender account and application password |
+| SMTP_AUTH / SMTP_STARTTLS | true |
+
+For Gmail, the sender and application password must belong to the same Google account. Supply credentials through environment variables; never commit them. Compose reads the ignored root `.env` file; direct Maven execution requires environment variables to be set separately. Use HTTPS when hosted; HTTP reset URLs are allowed only on localhost.
+
+Links expire after 30 minutes and are single-use. Only token hashes are stored. New links replace old ones. Responses do not disclose whether an email is registered. Delivery uses a bounded in-memory queue; queued requests can be lost on restart. Failed deliveries revoke the token and log a safe code such as `SMTP_AUTH_REJECTED`, without passwords, links or recipients. Connection/read/write timeouts are 5 seconds. See [Spring Boot mail configuration](https://docs.spring.io/spring-boot/reference/io/email.html).
+
+Per-process limits: 10 link requests per IP, 3 per address and 30 reset attempts per IP per 15 minutes. Limits reset on restart. Multiple instances need shared rate limiting; requests behind a local proxy can share an IP limit.
+
+## API overview
+
+| Action | Route |
+| --- | --- |
+| CSRF token | GET /api/auth/csrf |
+| Register, sign in, sign out | POST /api/auth/register, /api/auth/login, /api/auth/logout |
+| Current account | GET /api/auth/me |
+| Request reset link | POST /api/auth/forgot-password |
+| Set new password | POST /api/auth/reset-password |
+| Categories | GET/POST /api/categories; PUT/DELETE /api/categories/{id} |
+| Transactions | GET/POST /api/expenses; PUT/DELETE /api/expenses/{id} |
+| Monthly summary | GET /api/expenses/summary?month=2026-11 |
+| Annual summary | GET /api/expenses/annual-summary?year=2026 |
+| Budgets | GET /api/budgets?month=2026-11 |
+| Set/remove budget | PUT/DELETE /api/budgets/{categoryId}?month=2026-11 |
+| Recurring templates | GET/POST /api/recurring-transactions; PUT/DELETE /api/recurring-transactions/{id} |
+| Apply templates | POST /api/recurring-transactions/apply?month=2026-11 |
+| Savings goals | GET/POST /api/savings-goals; PUT/DELETE /api/savings-goals/{id} |
+
+Mutations require the token from `GET /api/auth/csrf` in the `X-XSRF-TOKEN` header, with session cookies. The React client handles this automatically.
+
+Example transaction:
 
 ```json
 {
   "type": "EXPENSE",
   "amount": 250.50,
-  "description": "Market alışverişi",
+  "description": "Groceries",
   "expenseDate": "2026-11-05",
   "categoryId": 1
 }
 ```
 
-`POST /api/categories` için örnek JSON:
+Use a category ID owned by the signed-in account. Savings updates require the latest `version` returned by the API; stale edits return 409.
 
-```json
-{
-  "name": "Eğitim",
-  "color": "#527a68"
-}
-```
+## Behavior and scope
 
-`PUT /api/budgets/1?month=2026-11` için örnek JSON:
+### Validation
 
-```json
-{
-  "amount": 5000.00
-}
-```
+Run `node --test src/i18n.test.js` from `frontend` to check translation placeholders, language persistence, user-text preservation and CSV output in both languages. The production frontend build and isolated PostgreSQL/SMTP checks cover EN/TR API responses, validation, default categories and recovery email language. The interface was also checked for language switching without losing a form draft.
 
-## Proje yapısı
+Recurring templates are applied manually, not by a scheduler. The same template cannot create duplicate transactions for a month. Days beyond month-end use the last day. Deleting a template preserves previously generated transactions.
 
-```text
-backend/src/main/java/com/portfolio/expensetracker/
-├── config/
-├── controller/
-├── dto/
-├── entity/
-├── exception/
-├── repository/
-└── service/
-frontend/src/
-├── api/
-├── components/
-└── App.jsx
-```
+Savings totals are entered manually; they do not move money or change financial records. Goals span all months and can be exceeded.
 
-## Güvenlik notu
-
-Bu proje öğrenme ve yerel kullanım içindir. İnternette yayınlamadan önce HTTPS, güçlü veritabanı parolaları, e-posta doğrulama, gerçek SMTP teslimatı ve giriş deneme sınırı gibi üretim ihtiyaçları ayrıca yapılandırılmalıdır.
-## Birikim hedefleri
-
-Kullanıcılar **Birikim hedefleri** bölümünde ad, hedef tutarı, mevcut birikim ve isteğe bağlı hedef tarihiyle kişisel hedef oluşturabilir; düzenleyebilir ve silebilir. İlerleme yüzdesi, kalan tutar ve tamamlanma durumu gösterilir. Hedef tarihi geçen tamamlanmamış hedefler ayrıca işaretlenir.
-
-Birikim tutarı elle güncellenen toplamdır; gelir-gider kayıtlarından otomatik hesaplanmaz ve bakiyeyi değiştirmez. Hedefler ay filtresinden bağımsızdır. Hedef tutarından fazla birikim kaydedilebilir.
-
-API: `GET/POST /api/savings-goals`, `PUT/DELETE /api/savings-goals/{id}`. Güncellemede son yanıttaki `version` gönderilir; eski sürümle güncelleme 409 döndürür. Tüm işlemler oturum sahibine göre sınırlandırılır. V5 geçişi mevcut kayıtları değiştirmeden yeni tabloyu oluşturur.
-
-## Şifremi unuttum
-
-Giriş ekranından sıfırlama bağlantısı istenebilir. E-postadaki bağlantı 30 dakika geçerlidir ve tek kullanımlıktır. Yeni bağlantı önceki bağlantıyı geçersiz kılar. Şifre yenilendiğinde mevcut oturumlar sonraki istekte kapatılır; kullanıcı yeniden giriş yapar. Mevcut finans kayıtları korunur.
-
-- `POST /api/auth/forgot-password`: `{"email":"kullanici@example.com"}`
-- `POST /api/auth/reset-password`: `{"token":"epostadaki-token","password":"yeni-sifre"}`
-- Her iki istek de CSRF belirteci gerektirir. En az 10 karakter ve en fazla 72 UTF-8 bayt şifre kabul edilir.
-- Rastgele 256 bit belirteçlerin yalnızca SHA-256 özetleri veritabanında tutulur. Ham bağlantı API yanıtına veya uygulama günlüğüne yazılmaz; e-postayla iletilir.
-- E-posta adresinin kayıtlı olup olmadığı açıklanmaz. Teslimat sınırlı bir arka plan kuyruğunda yapılır. Her 15 dakikada IP başına 10 istek, adres başına 3 e-posta ve IP başına 30 sıfırlama denemesi sınırı vardır.
-- Sınırlar tek uygulama sürecine aittir ve yeniden başlatmada sıfırlanır. Birden fazla sunucu için ortak sınırlandırıcı gerekir. İstemcinin gönderdiği yönlendirme başlıklarına güvenilmez; yerel Vite proxy üzerinden istekler aynı IP sınırını paylaşabilir.
-
-### Gerçek e-posta gönderimi
-
-Varsayılan olarak gönderim kapalıdır; istek tüm adreslerde açıklayıcı bir 503 yanıtı verir. SMTP kurmadan gönderildiği iddia edilmez. Sunucuyu başlatmadan önce şu ortam değişkenlerini ayarlayın:
-
-| Değişken | Açıklama |
-| --- | --- |
-| PASSWORD_RESET_ENABLED | `true` |
-| PASSWORD_RESET_BASE_URL | Güvenilir uygulama adresi; yerelde `http://localhost:4173/`, Docker'da `http://localhost:5173/`; internette HTTPS |
-| PASSWORD_RESET_FROM | Gönderici e-posta adresi |
-| SMTP_HOST / SMTP_PORT | Posta sağlayıcısının sunucusu ve STARTTLS portu (varsayılan 587) |
-| SMTP_USERNAME / SMTP_PASSWORD | Posta sağlayıcısının kullanıcı adı ve uygulama şifresi |
-| SMTP_AUTH / SMTP_STARTTLS | Gerçek posta hizmetinde `true`; yalnızca yerel deneme SMTP sunucusunda `false` |
-
-Posta sağlayıcısının uygulama şifresini kullanın; sırları GitHub'a yüklemeyin. Docker Compose değişkenleri kökteki git tarafından yok sayılan `.env` dosyasından alabilir; doğrudan Maven çalıştırırken ortam değişkenlerini ayrıca ayarlayın. Bağlantı adresi isteğin Host başlığından üretilmez. Adresi değiştirince backend'i yeniden başlatın.
-
-Posta bağlantısı için [Spring Boot e-posta yapılandırması](https://docs.spring.io/spring-boot/reference/io/email.html) kullanılır; bağlantı, okuma ve yazma zaman aşımı 5 saniyedir. Gönderim başarısız olursa belirteç iptal edilir ve kişisel bilgi içermeyen bir uyarı kaydedilir. Yerel SMTP ile teslimat, süre sonu, tek kullanım/eşzamanlı istek, eski bağlantının iptali, eski oturumların kapanması, hesap ayrımı ve CSRF kontrolleri doğrulandı. Gerçek sağlayıcıya teslimat ayrıca doğrulanmalıdır.
+This is a local portfolio project. Before public deployment, configure HTTPS, strong database credentials, verified email ownership, login rate limits, shared reset limits, reliable email delivery and operational monitoring.
 

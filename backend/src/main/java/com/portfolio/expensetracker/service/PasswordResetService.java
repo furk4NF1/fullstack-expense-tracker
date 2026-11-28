@@ -76,16 +76,16 @@ public class PasswordResetService {
         return true;
     }
 
-    public void request(String email, String ip) {
+    public void request(String email, String ip, boolean english) {
         if (!enabled) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
                 "E-posta ile şifre sıfırlama henüz etkinleştirilmedi.");
         String normalized=email.trim().toLowerCase(Locale.ROOT);
         if (!allow("ip:"+ip,10) || !allow("email:"+hash(normalized),3)) return;
-        try { worker.execute(() -> deliver(normalized)); }
+        try { worker.execute(() -> deliver(normalized, english)); }
         catch (RejectedExecutionException ignored) { log.warn("Password reset queue is full."); }
     }
 
-    private void deliver(String email) {
+    private void deliver(String email, boolean english) {
         Delivery delivery=null;
         try {
             delivery=tx.execute(status -> {
@@ -103,10 +103,13 @@ public class PasswordResetService {
             if (delivery==null) return;
             SimpleMailMessage message=new SimpleMailMessage();
             message.setFrom(from); message.setTo(delivery.email());
-            message.setSubject("Harcama Defterim — Şifreni sıfırla");
-            message.setText("Şifreni yenilemek için aşağıdaki bağlantıyı aç. Bağlantı 30 dakika geçerlidir ve yalnızca bir kez kullanılabilir.\n\n"
-                    +baseUrl+"#reset-password="+delivery.token()
-                    +"\n\nBu isteği sen yapmadıysan e-postayı yok sayabilirsin. Şifren değişmedi.");
+            message.setSubject(english ? "Expense Tracker — Reset your password" : "Harcama Defterim — Şifreni sıfırla");
+            message.setText((english
+                    ? "Open the link below to reset your password. It expires in 30 minutes and can be used only once.\n\n"
+                    : "Şifreni yenilemek için aşağıdaki bağlantıyı aç. Bağlantı 30 dakika geçerlidir ve yalnızca bir kez kullanılabilir.\n\n")
+                    +baseUrl+"?lang="+(english ? "en" : "tr")+"#reset-password="+delivery.token()
+                    +(english ? "\n\nIf you did not request this, ignore this email. Your password has not changed."
+                    : "\n\nBu isteği sen yapmadıysan e-postayı yok sayabilirsin. Şifren değişmedi."));
             mail.getObject().send(message);
         } catch (Exception failure) {
             if (delivery!=null) {

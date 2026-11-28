@@ -56,7 +56,7 @@ public class AuthService {
 
         if (!categoryRepository.existsByOwner_Id(user.getId())) {
             List<Category> defaults = DEFAULT_CATEGORIES.stream()
-                    .map(item -> new Category(item[0], item[1], user))
+                    .map(item -> new Category(com.portfolio.expensetracker.config.Messages.text(item[0]), item[1], user))
                     .toList();
             categoryRepository.saveAll(defaults);
         }

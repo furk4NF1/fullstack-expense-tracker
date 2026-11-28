@@ -1,3 +1,4 @@
+import { t, getLocale, translateMessage } from "./i18n.js";
 import { useEffect, useState } from 'react';
 import { expenseApi } from './api/expenseApi.js';
 import AuthScreen from './components/AuthScreen.jsx';
@@ -11,24 +12,22 @@ import SummaryPanel from './components/SummaryPanel.jsx';
 import SavingsGoals from './components/SavingsGoals.jsx';
 import PasswordRecovery from './components/PasswordRecovery.jsx';
 import { downloadMonthlyCsv } from './utils/exportCsv.js';
-
 function currentMonth() {
   const date = new Date();
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 }
-
 function previousMonth(value) {
   const [year, month] = value.split('-').map(Number);
   const date = new Date(year, month - 2, 1);
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 }
-
 function monthTitle(value) {
   const [year, month] = value.split('-').map(Number);
-  return new Intl.DateTimeFormat('tr-TR', { month: 'long', year: 'numeric' })
-    .format(new Date(year, month - 1, 1));
+  return new Intl.DateTimeFormat(getLocale(), {
+    month: 'long',
+    year: 'numeric'
+  }).format(new Date(year, month - 1, 1));
 }
-
 export default function App() {
   const [resetToken, setResetToken] = useState(() => window.location.hash.startsWith('#reset-password=') ? window.location.hash.slice(16) : null);
   useEffect(() => {
@@ -45,30 +44,34 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
   const [sessionError, setSessionError] = useState('');
-
   useEffect(() => {
     let active = true;
-    expenseApi.getCurrentUser()
-      .then((currentUser) => { if (active) setUser(currentUser); })
-      .catch((loadError) => { if (active) setSessionError(loadError.message); })
-      .finally(() => { if (active) setIsCheckingSession(false); });
-    return () => { active = false; };
+    expenseApi.getCurrentUser().then(currentUser => {
+      if (active) setUser(currentUser);
+    }).catch(loadError => {
+      if (active) setSessionError(loadError.message);
+    }).finally(() => {
+      if (active) setIsCheckingSession(false);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
-
   if (resetToken !== null) return <PasswordRecovery token={resetToken} onBack={() => {
-    setResetToken(null); setUser(null); window.location.hash = 'top';
+    setResetToken(null);
+    setUser(null);
+    window.location.hash = 'top';
   }} />;
-
   if (isCheckingSession) {
-    return <main className="auth-page"><p className="auth-loading" role="status">Hesap kontrol ediliyor…</p></main>;
+    return <main className="auth-page"><p className="auth-loading" role="status">{t("Hesap kontrol ediliyor…")}</p></main>;
   }
-
   if (!user) return <AuthScreen onAuthenticated={setUser} initialError={sessionError} />;
-
   return <Dashboard key={user.id} user={user} onLoggedOut={() => setUser(null)} />;
 }
-
-function Dashboard({ user, onLoggedOut }) {
+function Dashboard({
+  user,
+  onLoggedOut
+}) {
   const [selectedMonth, setSelectedMonth] = useState(currentMonth);
   const [categories, setCategories] = useState([]);
   const [expenses, setExpenses] = useState([]);
@@ -86,18 +89,11 @@ function Dashboard({ user, onLoggedOut }) {
   const [savingBudgetCategoryId, setSavingBudgetCategoryId] = useState(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-
   async function loadDashboard() {
     setIsLoading(true);
     setError('');
     try {
-      const [categoryData, expenseData, summaryData, budgetData, previousSummaryData] = await Promise.all([
-        expenseApi.getCategories(),
-        expenseApi.getExpenses(selectedMonth),
-        expenseApi.getSummary(selectedMonth),
-        expenseApi.getBudgets(selectedMonth),
-        expenseApi.getSummary(previousMonth(selectedMonth))
-      ]);
+      const [categoryData, expenseData, summaryData, budgetData, previousSummaryData] = await Promise.all([expenseApi.getCategories(), expenseApi.getExpenses(selectedMonth), expenseApi.getSummary(selectedMonth), expenseApi.getBudgets(selectedMonth), expenseApi.getSummary(previousMonth(selectedMonth))]);
       setCategories(categoryData);
       setExpenses(expenseData);
       setSummary(summaryData);
@@ -109,12 +105,10 @@ function Dashboard({ user, onLoggedOut }) {
       setIsLoading(false);
     }
   }
-
   useEffect(() => {
     setPreviousSummary(null);
     loadDashboard();
   }, [selectedMonth]);
-
   async function logout() {
     try {
       await expenseApi.logout();
@@ -123,7 +117,6 @@ function Dashboard({ user, onLoggedOut }) {
       setError(logoutError.message);
     }
   }
-
   async function saveExpense(payload) {
     setIsSaving(true);
     setError('');
@@ -135,46 +128,41 @@ function Dashboard({ user, onLoggedOut }) {
         await expenseApi.createExpense(payload);
       }
       setEditingExpense(null);
-      setFormKey((key) => key + 1);
+      setFormKey(key => key + 1);
       await loadDashboard();
-      setNotice('İşlem kaydedildi.');
+      setNotice(t("İşlem kaydedildi."));
     } catch (saveError) {
       setError(saveError.message);
     } finally {
       setIsSaving(false);
     }
   }
-
   async function createCategory(payload) {
     setError('');
     setNotice('');
     const category = await expenseApi.createCategory(payload);
-    setCategories((current) => [...current, category]
-      .sort((first, second) => first.name.localeCompare(second.name, 'tr')));
-    setNotice('Kategori eklendi.');
+    setCategories(current => [...current, category].sort((first, second) => first.name.localeCompare(second.name, getLocale())));
+    setNotice(t("Kategori eklendi."));
     return category;
   }
-
   async function updateCategory(id, payload) {
     setError('');
     setNotice('');
     const category = await expenseApi.updateCategory(id, payload);
     await loadDashboard();
-    setNotice('Kategori güncellendi.');
+    setNotice(t("Kategori güncellendi."));
     return category;
   }
-
   async function deleteCategory(id) {
     setError('');
     setNotice('');
     await expenseApi.deleteCategory(id);
     if (categoryFilter === String(id)) setCategoryFilter('ALL');
     await loadDashboard();
-    setNotice('Kategori silindi.');
+    setNotice(t("Kategori silindi."));
   }
-
   async function deleteExpense(expense) {
-    const confirmed = window.confirm(`“${expense.description}” kaydını silmek istiyor musun?`);
+    const confirmed = window.confirm(t("“{0}” kaydını silmek istiyor musun?", [expense.description]));
     if (!confirmed) return;
     setError('');
     setNotice('');
@@ -182,12 +170,11 @@ function Dashboard({ user, onLoggedOut }) {
       await expenseApi.deleteExpense(expense.id);
       if (editingExpense?.id === expense.id) setEditingExpense(null);
       await loadDashboard();
-      setNotice('İşlem silindi.');
+      setNotice(t("İşlem silindi."));
     } catch (deleteError) {
       setError(deleteError.message);
     }
   }
-
   async function saveBudget(categoryId, amount) {
     setSavingBudgetCategoryId(categoryId);
     setError('');
@@ -195,16 +182,15 @@ function Dashboard({ user, onLoggedOut }) {
     try {
       await expenseApi.saveBudget(categoryId, selectedMonth, amount);
       await loadDashboard();
-      setNotice('Aylık bütçe kaydedildi.');
+      setNotice(t("Aylık bütçe kaydedildi."));
     } catch (saveError) {
       setError(saveError.message);
     } finally {
       setSavingBudgetCategoryId(null);
     }
   }
-
   async function deleteBudget(budget) {
-    const confirmed = window.confirm(`${budget.categoryName} kategorisinin bu ayki bütçe limitini kaldırmak istiyor musun?`);
+    const confirmed = window.confirm(t("{0} kategorisinin bu ayki bütçe limitini kaldırmak istiyor musun?", [budget.categoryName]));
     if (!confirmed) return;
     setSavingBudgetCategoryId(budget.categoryId);
     setError('');
@@ -212,106 +198,89 @@ function Dashboard({ user, onLoggedOut }) {
     try {
       await expenseApi.deleteBudget(budget.categoryId, selectedMonth);
       await loadDashboard();
-      setNotice('Aylık bütçe kaldırıldı.');
+      setNotice(t("Aylık bütçe kaldırıldı."));
     } catch (deleteError) {
       setError(deleteError.message);
     } finally {
       setSavingBudgetCategoryId(null);
     }
   }
-
-  const visibleExpenses = expenses.filter((expense) => {
-    const query = searchTerm.trim().toLocaleLowerCase('tr-TR');
-    const matchesSearch = !query
-      || expense.description.toLocaleLowerCase('tr-TR').includes(query)
-      || expense.categoryName.toLocaleLowerCase('tr-TR').includes(query);
+  const visibleExpenses = expenses.filter(expense => {
+    const query = searchTerm.trim().toLocaleLowerCase(getLocale());
+    const matchesSearch = !query || expense.description.toLocaleLowerCase(getLocale()).includes(query) || expense.categoryName.toLocaleLowerCase(getLocale()).includes(query);
     const matchesType = typeFilter === 'ALL' || expense.type === typeFilter;
     const matchesCategory = categoryFilter === 'ALL' || String(expense.categoryId) === categoryFilter;
     return matchesSearch && matchesType && matchesCategory;
   });
-
-  return (
-    <div className="app-shell">
+  return <div className="app-shell">
       <aside className="sidebar">
-        <a className="brand" href="#top" aria-label="Harcama Defterim ana sayfa">
+        <a className="brand" href="#top" aria-label={t("Harcama Defterim ana sayfa")}>
           <span className="brand-mark" aria-hidden="true">₺</span>
-          <span>harcama<span>defterim</span></span>
+          <span>{t("harcama")}<span>{t("defterim")}</span></span>
         </a>
 
-        <div className="sidebar-section-label">ÇALIŞMA ALANI</div>
-        <a className="nav-link active" href="#dashboard"><span aria-hidden="true">▦</span> Genel bakış</a>
-        <a className="nav-link" href="#budgets"><span aria-hidden="true">◷</span> Bütçeler</a>
-        <a className="nav-link" href="#savings"><span aria-hidden="true">◎</span> Birikim hedefleri</a>
-        <a className="nav-link" href="#recurring"><span aria-hidden="true">↻</span> Düzenli işlemler</a>
+        <div className="sidebar-section-label">{t("ÇALIŞMA ALANI")}</div>
+        <a className="nav-link active" href="#dashboard"><span aria-hidden="true">▦</span>{" "}{t("Genel bakış")}</a>
+        <a className="nav-link" href="#budgets"><span aria-hidden="true">◷</span>{" "}{t("Bütçeler")}</a>
+        <a className="nav-link" href="#savings"><span aria-hidden="true">◎</span>{" "}{t("Birikim hedefleri")}</a>
+        <a className="nav-link" href="#recurring"><span aria-hidden="true">↻</span>{" "}{t("Düzenli işlemler")}</a>
         <div className="sidebar-note">
           <span className="note-icon" aria-hidden="true">✦</span>
-          <strong>Kontrol sende</strong>
-          <p>Gelir ve giderlerini tek bir yerde takip et.</p>
+          <strong>{t("Kontrol sende")}</strong>
+          <p>{t("Gelir ve giderlerini tek bir yerde takip et.")}</p>
         </div>
 
         <div className="sidebar-footer">
-          <span className="status-dot" /> Veriler PostgreSQL’de saklanır
-        </div>
+          <span className="status-dot" />{" "}{t("Veriler PostgreSQL’de saklanır")}</div>
         <div className="account-footer">
-          <span className="account-avatar" aria-hidden="true">{user.email.slice(0, 1).toLocaleUpperCase('tr-TR')}</span>
+          <span className="account-avatar" aria-hidden="true">{user.email.slice(0, 1).toLocaleUpperCase(getLocale())}</span>
           <span className="account-email" title={user.email}>{user.email}</span>
-          <button type="button" onClick={logout}>Çıkış</button>
+          <button type="button" onClick={logout}>{t("Çıkış")}</button>
         </div>
       </aside>
 
       <main className="main-content" id="top">
         <header className="page-header" id="dashboard">
           <div>
-            <p className="eyebrow">KİŞİSEL FİNANS</p>
-            <h1>Genel bakış</h1>
-            <p className="page-subtitle">{monthTitle(selectedMonth)} için gelir ve gider durumun.</p>
+            <p className="eyebrow">{t("KİŞİSEL FİNANS")}</p>
+            <h1>{t("Genel bakış")}</h1>
+            <p className="page-subtitle">{t("{0} için gelir ve gider durumun.", [monthTitle(selectedMonth)])}</p>
           </div>
           <div className="header-actions">
             <label className="month-picker">
-              <span>Dönem</span>
-              <input type="month" value={selectedMonth} onChange={(event) => setSelectedMonth(event.target.value)} />
+              <span>{t("Dönem")}</span>
+              <input type="month" value={selectedMonth} onChange={event => setSelectedMonth(event.target.value)} />
             </label>
-            <button className="export-button" type="button" disabled={isLoading}
-              aria-label="Seçili ayın gelir ve gider kayıtlarını CSV olarak indir"
-              onClick={() => downloadMonthlyCsv(expenses, selectedMonth)}>
-              ↓ CSV indir
-            </button>
+            <button className="export-button" type="button" disabled={isLoading} aria-label={t("Seçili ayın gelir ve gider kayıtlarını CSV olarak indir")} onClick={() => downloadMonthlyCsv(expenses, selectedMonth)}>{t("↓ CSV indir")}</button>
           </div>
         </header>
 
-        {error && <div className="alert error-alert" role="alert"><span>{error}</span><button type="button" onClick={loadDashboard}>Yeniden dene</button></div>}
-        {notice && <div className="alert success-alert" role="status">{notice}</div>}
+        {error && <div className="alert error-alert" role="alert"><span>{translateMessage(error)}</span><button type="button" onClick={loadDashboard}>{t("Yeniden dene")}</button></div>}
+        {notice && <div className="alert success-alert" role="status">{translateMessage(notice)}</div>}
 
-        <SummaryPanel summary={summary} previousSummary={previousSummary}
-          previousMonthLabel={monthTitle(previousMonth(selectedMonth))} />
+        <SummaryPanel summary={summary} previousSummary={previousSummary} previousMonthLabel={monthTitle(previousMonth(selectedMonth))} />
         <AnnualReport refreshKey={annualRefreshKey} />
         <SavingsGoals />
-        <BudgetPanel budgets={budgets} selectedMonth={selectedMonth} onSave={saveBudget}
-          onDelete={deleteBudget} savingCategoryId={savingBudgetCategoryId} />
+        <BudgetPanel budgets={budgets} selectedMonth={selectedMonth} onSave={saveBudget} onDelete={deleteBudget} savingCategoryId={savingBudgetCategoryId} />
 
-        <RecurringTransactions categories={categories} selectedMonth={selectedMonth}
-          monthLabel={monthTitle(selectedMonth)} onApplied={async () => {
-            await loadDashboard();
-            setAnnualRefreshKey((key) => key + 1);
-          }} />
+        <RecurringTransactions categories={categories} selectedMonth={selectedMonth} monthLabel={monthTitle(selectedMonth)} onApplied={async () => {
+        await loadDashboard();
+        setAnnualRefreshKey(key => key + 1);
+      }} />
 
         <div className="content-grid">
-          <ExpenseList expenses={visibleExpenses} totalCount={expenses.length} categories={categories}
-            searchTerm={searchTerm} onSearchChange={setSearchTerm}
-            typeFilter={typeFilter} onTypeFilterChange={setTypeFilter}
-            categoryFilter={categoryFilter} onCategoryFilterChange={setCategoryFilter}
-            onClearFilters={() => { setSearchTerm(''); setTypeFilter('ALL'); setCategoryFilter('ALL'); }}
-            onEdit={setEditingExpense} onDelete={deleteExpense} />
-          <ExpenseForm key={formKey} categories={categories} selectedExpense={editingExpense} selectedMonth={selectedMonth} onSave={saveExpense}
-            onCreateCategory={createCategory}
-            onCancel={() => setEditingExpense(null)} isSaving={isSaving} />
+          <ExpenseList expenses={visibleExpenses} totalCount={expenses.length} categories={categories} searchTerm={searchTerm} onSearchChange={setSearchTerm} typeFilter={typeFilter} onTypeFilterChange={setTypeFilter} categoryFilter={categoryFilter} onCategoryFilterChange={setCategoryFilter} onClearFilters={() => {
+          setSearchTerm('');
+          setTypeFilter('ALL');
+          setCategoryFilter('ALL');
+        }} onEdit={setEditingExpense} onDelete={deleteExpense} />
+          <ExpenseForm key={formKey} categories={categories} selectedExpense={editingExpense} selectedMonth={selectedMonth} onSave={saveExpense} onCreateCategory={createCategory} onCancel={() => setEditingExpense(null)} isSaving={isSaving} />
         </div>
 
         <CategoryManager categories={categories} onUpdate={updateCategory} onDelete={deleteCategory} isLoading={isLoading} />
 
-        {isLoading && <div className="loading-indicator" role="status">Veriler yükleniyor…</div>}
-        <footer className="page-footer">Gelir ve gider takibi · Kişisel kullanım için</footer>
+        {isLoading && <div className="loading-indicator" role="status">{t("Veriler yükleniyor…")}</div>}
+        <footer className="page-footer">{t("Gelir ve gider takibi · Kişisel kullanım için")}</footer>
       </main>
-    </div>
-  );
+    </div>;
 }

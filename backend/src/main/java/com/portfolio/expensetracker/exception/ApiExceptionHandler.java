@@ -57,7 +57,9 @@ public class ApiExceptionHandler {
     }
 
     private ResponseEntity<ApiError> response(HttpStatus status, String message, Map<String, String> errors) {
-        ApiError body = new ApiError(Instant.now(), status.value(), message, errors);
+        Map<String, String> translated = new LinkedHashMap<>();
+        errors.forEach((field, error) -> translated.put(field, com.portfolio.expensetracker.config.Messages.text(error)));
+        ApiError body = new ApiError(Instant.now(), status.value(), com.portfolio.expensetracker.config.Messages.text(message), translated);
         return ResponseEntity.status(status).body(body);
     }
 }
