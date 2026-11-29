@@ -168,3 +168,15 @@ This is a local portfolio project. Before public deployment, configure HTTPS, st
 
 
 Appearance supports Light, Dark and System modes next to the language selector. The preference is saved in the browser; System follows device changes automatically.
+
+## CSV import
+
+Use **Import CSV** to preview and select transactions before saving. UTF-8 files up to 1 MB and 500 rows are supported, with semicolon or comma delimiters and Turkish or English monthly-export headers. Download a sample in the app. Annual summary exports and XLSX workbooks are not supported.
+
+Amounts must be positive, with up to two decimal places and no thousands separators. Dates accept `YYYY-MM-DD` or `DD.MM.YYYY`. Match unknown categories to existing ones. Records use their file dates, regardless of the month displayed. Spreadsheet-protection apostrophes are retained as text.
+
+Exact matches of type, amount, trimmed description, date and category are skipped in preview and on the server. The selected batch is validated atomically with category ownership checks; a failure rolls everything back. Imports for the same account are serialized to handle retries and concurrent submissions. Identical legitimate transactions can still be entered manually.
+
+The authenticated, CSRF-protected `POST /api/expenses/import` accepts `{ "rows": [<ExpenseRequest>] }` (1–500 rows) and returns `{ "imported": 1, "skipped": 0 }`.
+
+Frontend regression checks: `node --test src/i18n.test.js src/theme.test.js src/utils/importCsv.test.js` from `frontend`.

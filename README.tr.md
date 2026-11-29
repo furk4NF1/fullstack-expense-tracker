@@ -175,3 +175,11 @@ Posta bağlantısı için [Spring Boot e-posta yapılandırması](https://docs.s
 
 
 Dil seçiminin yanındaki görünüm alanından Açık, Koyu veya Sistem seçilebilir. Tercih tarayıcıda saklanır; Sistem seçimi cihazın temasındaki değişiklikleri izler.
+
+## CSV içe aktarma
+
+**CSV içe aktar** alanından dosyayı önizle, kategorileri eşleştir ve seçtiğin satırları onayla. UTF-8 CSV, en fazla 1 MB ve 500 satır desteklenir. Noktalı virgül/virgül ayırıcıları ve Türkçe/İngilizce aylık dışa aktarma başlıkları kabul edilir. Örnek dosya uygulamadan indirilebilir. Yıllık özetler ve XLSX dosyaları doğrudan içe aktarılamaz.
+
+Tutar pozitif, en fazla iki ondalıklı ve binlik ayırıcısız olmalı; tarih YYYY-AA-GG veya GG.AA.YYYY olabilir. Bilinmeyen kategoriler mevcut kategorilerle eşleştirilir. Kayıtlar dosyadaki tarihlerine eklenir. Elektronik tablo koruması için eklenmiş tek tırnaklar metin olarak korunur.
+
+Tür, tutar, açıklama, tarih ve kategori birebir aynıysa kayıt atlanır. Tüm seçili satırlar sunucuda doğrulanır; herhangi bir hata aktarımın tamamını geri alır. Hesap ayrımı, tekrar gönderme ve eşzamanlı aktarım kontrolleri vardır. Gerçekte aynı olan ayrı işlemler normal formdan elle eklenebilir.

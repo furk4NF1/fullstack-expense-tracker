@@ -540,3 +540,21 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .income-card strong { color: var(--text-277658); }
 .spending-card strong { color: var(--text-a95c3c); }
 @media (max-width: 800px) { .app-shell .sidebar { padding-top: 20px; } }
+
+.csv-import { margin: 18px 0; padding: 20px; }
+.csv-file-label { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 12px; margin: 15px 0; }
+.csv-file-label input { max-width: 100%; color: var(--ink); }
+.csv-file-label input::file-selector-button { border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; margin-right: 10px; background: var(--green-pale); color: var(--ink); cursor: pointer; }
+.csv-mappings { padding: 12px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; }
+.csv-mappings summary { cursor: pointer; font-size: 13px; font-weight: 700; }
+.csv-mapping-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.csv-mapping-grid label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; overflow-wrap: anywhere; }
+.csv-mapping-grid select { padding: 8px; color: var(--ink); background: var(--canvas); border: 1px solid var(--line); border-radius: 7px; }
+.csv-actions { display: flex; gap: 12px; }
+.csv-table-scroll { max-height: 360px; overflow: auto; margin: 10px 0 16px; border: 1px solid var(--line); border-radius: 9px; }
+.csv-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+.csv-table th { position: sticky; top: 0; background: var(--canvas); }
+.csv-table th, .csv-table td { padding: 10px; border-bottom: 1px solid var(--line); min-width: 65px; max-width: 220px; overflow-wrap: anywhere; }
+.csv-table input { accent-color: var(--green); }
+.csv-confirm { padding: 10px 18px; font-size: 12px; }
+.header-actions { flex-wrap: wrap; }

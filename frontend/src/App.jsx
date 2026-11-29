@@ -12,6 +12,7 @@ import SummaryPanel from './components/SummaryPanel.jsx';
 import SavingsGoals from './components/SavingsGoals.jsx';
 import PasswordRecovery from './components/PasswordRecovery.jsx';
 import { downloadMonthlyCsv } from './utils/exportCsv.js';
+import CsvImport from './components/CsvImport.jsx';
 function currentMonth() {
   const date = new Date();
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
@@ -89,6 +90,7 @@ function Dashboard({
   const [savingBudgetCategoryId, setSavingBudgetCategoryId] = useState(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [showImport, setShowImport] = useState(false);
   async function loadDashboard() {
     setIsLoading(true);
     setError('');
@@ -247,6 +249,7 @@ function Dashboard({
             <p className="page-subtitle">{t("{0} için gelir ve gider durumun.", [monthTitle(selectedMonth)])}</p>
           </div>
           <div className="header-actions">
+            <button className="export-button" type="button" disabled={isLoading} aria-expanded={showImport} onClick={() => setShowImport(value => !value)}>{t('CSV içe aktar')}</button>
             <label className="month-picker">
               <span>{t("Dönem")}</span>
               <input type="month" value={selectedMonth} onChange={event => setSelectedMonth(event.target.value)} />
@@ -259,6 +262,7 @@ function Dashboard({
         {notice && <div className="alert success-alert" role="status">{translateMessage(notice)}</div>}
 
         <SummaryPanel summary={summary} previousSummary={previousSummary} previousMonthLabel={monthTitle(previousMonth(selectedMonth))} />
+        <div hidden={!showImport}><CsvImport categories={categories} onImported={async () => { await loadDashboard(); setAnnualRefreshKey(key => key + 1); }} /></div>
         <AnnualReport refreshKey={annualRefreshKey} />
         <SavingsGoals />
         <BudgetPanel budgets={budgets} selectedMonth={selectedMonth} onSave={saveBudget} onDelete={deleteBudget} savingCategoryId={savingBudgetCategoryId} />

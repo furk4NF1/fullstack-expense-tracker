@@ -40,6 +40,8 @@ async function request(path, options = {}) {
   return body;
 }
 export const expenseApi = {
+  getAllExpenses: () => request('/expenses'),
+  importExpenses: rows => request('/expenses/import', { method: 'POST', body: JSON.stringify({ rows }) }),
   forgotPassword: email => request('/auth/forgot-password', {
     method: 'POST',
     body: JSON.stringify({
