@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+test('theme follows system only when selected, persists, and synchronizes tabs', async () => {
+  const saved = new Map();
+  let onSystemChange, onStorage;
+  const media = { matches: true, addEventListener: (_, callback) => { onSystemChange = callback; } };
+  globalThis.window = { matchMedia: () => media, addEventListener: (_, callback) => { onStorage = callback; } };
+  globalThis.localStorage = { getItem: key => saved.get(key), setItem: (key, value) => saved.set(key, value) };
+  globalThis.document = { documentElement: { dataset: {}, style: {} }, querySelector: () => null };
+  const theme = await import('./theme.js');
+  assert.equal(document.documentElement.dataset.theme, 'dark');
+  theme.setTheme('light');
+  onSystemChange();
+  assert.equal(document.documentElement.dataset.theme, 'light');
+  assert.equal(saved.get('expense-tracker-theme'), 'light');
+  theme.setTheme('system');
+  assert.equal(document.documentElement.dataset.theme, 'dark');
+  media.matches = false;
+  onSystemChange();
+  assert.equal(document.documentElement.dataset.theme, 'light');
+  onStorage({ key: 'expense-tracker-theme', newValue: 'dark' });
+  assert.equal(theme.getTheme(), 'dark');
+  assert.equal(document.documentElement.style.colorScheme, 'dark');
+  theme.setTheme('invalid');
+  assert.equal(theme.getTheme(), 'dark');
+  localStorage.setItem = () => { throw new Error('Storage blocked'); };
+  theme.setTheme('light');
+  assert.equal(document.documentElement.dataset.theme, 'light');
+});

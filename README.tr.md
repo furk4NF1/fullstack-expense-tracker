@@ -173,3 +173,5 @@ Posta sağlayıcısının uygulama şifresini kullanın; sırları GitHub'a yük
 
 Posta bağlantısı için [Spring Boot e-posta yapılandırması](https://docs.spring.io/spring-boot/reference/io/email.html) kullanılır; bağlantı, okuma ve yazma zaman aşımı 5 saniyedir. Gönderim başarısız olursa belirteç iptal edilir ve kişisel bilgi içermeyen bir uyarı kaydedilir. Yerel SMTP ile teslimat, süre sonu, tek kullanım/eşzamanlı istek, eski bağlantının iptali, eski oturumların kapanması, hesap ayrımı ve CSRF kontrolleri doğrulandı. Gerçek sağlayıcıya teslimat ayrıca doğrulanmalıdır.
 
+
+Dil seçiminin yanındaki görünüm alanından Açık, Koyu veya Sistem seçilebilir. Tercih tarayıcıda saklanır; Sistem seçimi cihazın temasındaki değişiklikleri izler.

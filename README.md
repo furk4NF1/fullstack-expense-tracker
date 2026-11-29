@@ -166,3 +166,5 @@ Savings totals are entered manually; they do not move money or change financial 
 
 This is a local portfolio project. Before public deployment, configure HTTPS, strong database credentials, verified email ownership, login rate limits, shared reset limits, reliable email delivery and operational monitoring.
 
+
+Appearance supports Light, Dark and System modes next to the language selector. The preference is saved in the browser; System follows device changes automatically.

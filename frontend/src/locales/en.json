@@ -273,5 +273,9 @@
   "Faturalar": "Bills",
   "Sağlık": "Health",
   "Eğlence": "Entertainment",
-  "Diğer": "Other"
+  "Diğer": "Other",
+  "Görünüm": "Appearance",
+  "Açık": "Light",
+  "Koyu": "Dark",
+  "Sistem": "System"
 }
