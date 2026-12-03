@@ -558,3 +558,14 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .csv-table input { accent-color: var(--green); }
 .csv-confirm { padding: 10px 18px; font-size: 12px; }
 .header-actions { flex-wrap: wrap; }
+
+.wallet-panel { margin: 18px 0; padding: 20px; }
+.wallet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.wallet-card { border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: var(--canvas); overflow-wrap: anywhere; }
+.wallet-card h3 { font-size: 14px; }
+.wallet-card strong { font-size: 22px; }
+.wallet-card p { color: var(--muted); font-size: 11px; margin: 10px 0 0; }
+.wallet-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-top: 18px; }
+.wallet-form label { display: flex; flex: 1 1 160px; flex-direction: column; gap: 6px; font-size: 12px; }
+.wallet-form input, .csv-file-label select { min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--canvas); color: var(--ink); }
+.wallet-form button { padding: 10px 18px; }

@@ -25,15 +25,17 @@ public class RecurringTransactionService {
     private final RecurringTransactionApplicationRepository applicationRepository;
     private final CategoryRepository categoryRepository;
     private final ExpenseRepository expenseRepository;
+    private final WalletService wallets;
 
     public RecurringTransactionService(RecurringTransactionRepository recurringRepository,
                                        RecurringTransactionApplicationRepository applicationRepository,
                                        CategoryRepository categoryRepository,
-                                       ExpenseRepository expenseRepository) {
+                                       ExpenseRepository expenseRepository, WalletService wallets) {
         this.recurringRepository = recurringRepository;
         this.applicationRepository = applicationRepository;
         this.categoryRepository = categoryRepository;
         this.expenseRepository = expenseRepository;
+        this.wallets = wallets;
     }
 
     @Transactional(readOnly = true)
@@ -85,7 +87,7 @@ public class RecurringTransactionService {
         }
         int day = Math.min(recurring.getDayOfMonth(), month.lengthOfMonth());
         Expense expense = expenseRepository.save(new Expense(recurring.getType(), recurring.getAmount(),
-                recurring.getDescription(), month.atDay(day), recurring.getCategory()));
+                recurring.getDescription(), month.atDay(day), recurring.getCategory(), wallets.resolve(recurring.getCategory().getOwner().getId(), null)));
         applicationRepository.save(new RecurringTransactionApplication(recurring, month.atDay(1), expense));
         return new RecurringApplyResponse(true, expense.getId());
     }

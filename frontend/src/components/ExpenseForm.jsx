@@ -1,5 +1,6 @@
 import { t, getLocale, translateMessage } from "../i18n.js";
 import { useEffect, useState } from 'react';
+import { walletLabel } from './WalletPanel.jsx';
 function today() {
   const date = new Date();
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -12,11 +13,13 @@ function emptyForm(selectedMonth) {
     amount: '',
     description: '',
     expenseDate: defaultDate,
-    categoryId: ''
+    categoryId: '',
+    walletId: ''
   };
 }
 export default function ExpenseForm({
   categories,
+  wallets,
   selectedExpense,
   selectedMonth,
   onSave,
@@ -36,7 +39,8 @@ export default function ExpenseForm({
       amount: String(selectedExpense.amount),
       description: selectedExpense.description,
       expenseDate: selectedExpense.expenseDate,
-      categoryId: String(selectedExpense.categoryId)
+      categoryId: String(selectedExpense.categoryId),
+      walletId: String(selectedExpense.walletId)
     } : emptyForm(selectedMonth));
   }, [selectedExpense, selectedMonth]);
   function updateField(event) {
@@ -56,7 +60,8 @@ export default function ExpenseForm({
       amount: Number(form.amount),
       description: form.description.trim(),
       expenseDate: form.expenseDate,
-      categoryId: Number(form.categoryId)
+      categoryId: Number(form.categoryId),
+      walletId: Number(form.walletId || wallets.find(wallet => wallet.defaultWallet)?.id)
     });
   }
   async function createCategory() {
@@ -106,6 +111,10 @@ export default function ExpenseForm({
           </label>
         </fieldset>
 
+        <label className="field-label" htmlFor="walletId">{t("Cüzdan")}</label>
+        <select id="walletId" name="walletId" value={form.walletId || wallets.find(wallet => wallet.defaultWallet)?.id || ""} onChange={updateField} required>
+          {wallets.map(wallet => <option key={wallet.id} value={wallet.id}>{walletLabel(wallet)}</option>)}
+        </select>
         <label className="field-label" htmlFor="amount">{t("Tutar")}</label>
         <div className="amount-input-wrap">
           <input id="amount" name="amount" type="number" inputMode="decimal" min="0.01" step="0.01" placeholder={t("0,00")} value={form.amount} onChange={updateField} required />

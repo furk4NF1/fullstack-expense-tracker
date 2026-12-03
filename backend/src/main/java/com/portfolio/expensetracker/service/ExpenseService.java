@@ -30,9 +30,11 @@ import java.util.TreeMap;
 public class ExpenseService {
     private final ExpenseRepository expenseRepository;
     private final CategoryRepository categoryRepository;
+    private final WalletService wallets;
 
-    public ExpenseService(ExpenseRepository expenseRepository, CategoryRepository categoryRepository) {
+    public ExpenseService(ExpenseRepository expenseRepository, CategoryRepository categoryRepository, WalletService wallets) {
         this.expenseRepository = expenseRepository;
+        this.wallets = wallets;
         this.categoryRepository = categoryRepository;
     }
 
@@ -119,7 +121,7 @@ public class ExpenseService {
     public ExpenseResponse create(Long ownerId, ExpenseRequest request) {
         Category category = findCategory(request.categoryId(), ownerId);
         Expense expense = new Expense(
-                request.type(), request.amount(), request.description().trim(), request.expenseDate(), category);
+                request.type(), request.amount(), request.description().trim(), request.expenseDate(), category, wallets.resolve(ownerId, request.walletId()));
         return toResponse(expenseRepository.save(expense));
     }
 
@@ -127,7 +129,7 @@ public class ExpenseService {
     public ExpenseResponse update(Long ownerId, Long id, ExpenseRequest request) {
         Expense expense = findExpense(id, ownerId);
         Category category = findCategory(request.categoryId(), ownerId);
-        expense.update(request.type(), request.amount(), request.description().trim(), request.expenseDate(), category);
+        expense.update(request.type(), request.amount(), request.description().trim(), request.expenseDate(), category, request.walletId() == null ? expense.getWallet() : wallets.resolve(ownerId, request.walletId()));
         return toResponse(expenseRepository.save(expense));
     }
 
@@ -150,6 +152,6 @@ public class ExpenseService {
         Category category = expense.getCategory();
         return new ExpenseResponse(
                 expense.getId(), expense.getType(), expense.getAmount(), expense.getDescription(),
-                expense.getExpenseDate(), category.getId(), category.getName(), category.getColor());
+                expense.getExpenseDate(), category.getId(), category.getName(), category.getColor(), expense.getWallet().getId(), expense.getWallet().getName());
     }
 }

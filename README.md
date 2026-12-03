@@ -180,3 +180,11 @@ Exact matches of type, amount, trimmed description, date and category are skippe
 The authenticated, CSRF-protected `POST /api/expenses/import` accepts `{ "rows": [<ExpenseRequest>] }` (1–500 rows) and returns `{ "imported": 1, "skipped": 0 }`.
 
 Frontend regression checks: `node --test src/i18n.test.js src/theme.test.js src/utils/importCsv.test.js` from `frontend`.
+
+## Wallets (first phase)
+
+Create named cash/bank wallets with a non-negative opening balance. Balances include opening funds plus income minus expenses across **all recorded dates**, including future dates. Opening funds do not contribute to monthly income or annual reports. Existing records migrate to a per-user General account without changing their amounts or dates. The legacy-account adoption path transfers wallets together with categories.
+
+Choose a wallet when creating or editing a transaction. CSV imports use a selected destination wallet; duplicate detection includes that wallet. Existing five-column CSV exports do not preserve wallet assignments; select the intended wallet when importing. Recurring transactions currently use General account, and their generated transactions can be moved by editing them. Savings goals remain independent of wallet balances. Transfers, wallet editing and deletion are not included in this first phase.
+
+`GET /api/wallets` lists the signed-in user's balances. `POST /api/wallets` accepts `{ "name": "Cash", "openingBalance": 100 }`. Expense requests accept optional `walletId`: omitted IDs use General account for creation and preserve the wallet for updates. Foreign wallet IDs are rejected. Migration V7 is additive; back up your database before upgrading.

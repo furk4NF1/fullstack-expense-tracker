@@ -17,15 +17,17 @@ import java.util.HashSet;
 public class ExpenseImportService {
     private final ExpenseService expenses;
     private final EntityManager entityManager;
+    private final WalletService wallets;
 
-    public ExpenseImportService(ExpenseService expenses, EntityManager entityManager) {
+    public ExpenseImportService(ExpenseService expenses, EntityManager entityManager, WalletService wallets) {
         this.expenses = expenses;
+        this.wallets = wallets;
         this.entityManager = entityManager;
     }
 
     public record Result(int imported, int skipped) {}
     private record Fingerprint(TransactionType type, BigDecimal amount, String description,
-                               LocalDate date, Long categoryId) {}
+                               LocalDate date, Long categoryId, Long walletId) {}
 
     @Transactional
     public Result importRows(Long ownerId, ExpenseImportRequest request) {
@@ -35,12 +37,12 @@ public class ExpenseImportService {
         var seen = new HashSet<Fingerprint>();
         for (var row : expenses.getAll(ownerId, null)) {
             seen.add(new Fingerprint(row.type(), row.amount().stripTrailingZeros(),
-                    row.description().trim(), row.expenseDate(), row.categoryId()));
+                    row.description().trim(), row.expenseDate(), row.categoryId(), row.walletId()));
         }
         int imported = 0;
         for (ExpenseRequest row : request.rows()) {
             var fingerprint = new Fingerprint(row.type(), row.amount().stripTrailingZeros(),
-                    row.description().trim(), row.expenseDate(), row.categoryId());
+                    row.description().trim(), row.expenseDate(), row.categoryId(), wallets.resolve(ownerId, row.walletId()).getId());
             if (!seen.add(fingerprint)) continue;
             // Reuses ownership checks. Any invalid category rolls back the entire batch.
             expenses.create(ownerId, row);

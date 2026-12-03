@@ -15,6 +15,7 @@ public record ExpenseRequest(
         @NotNull @DecimalMin("0.01") @Digits(integer = 10, fraction = 2) BigDecimal amount,
         @NotBlank @Size(max = 120) String description,
         @NotNull LocalDate expenseDate,
-        @NotNull Long categoryId
+        @NotNull Long categoryId,
+        Long walletId
 ) {
 }

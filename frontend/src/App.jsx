@@ -13,6 +13,7 @@ import SavingsGoals from './components/SavingsGoals.jsx';
 import PasswordRecovery from './components/PasswordRecovery.jsx';
 import { downloadMonthlyCsv } from './utils/exportCsv.js';
 import CsvImport from './components/CsvImport.jsx';
+import WalletPanel from './components/WalletPanel.jsx';
 function currentMonth() {
   const date = new Date();
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
@@ -75,6 +76,7 @@ function Dashboard({
 }) {
   const [selectedMonth, setSelectedMonth] = useState(currentMonth);
   const [categories, setCategories] = useState([]);
+  const [wallets, setWallets] = useState([]);
   const [expenses, setExpenses] = useState([]);
   const [budgets, setBudgets] = useState([]);
   const [summary, setSummary] = useState(null);
@@ -95,8 +97,9 @@ function Dashboard({
     setIsLoading(true);
     setError('');
     try {
-      const [categoryData, expenseData, summaryData, budgetData, previousSummaryData] = await Promise.all([expenseApi.getCategories(), expenseApi.getExpenses(selectedMonth), expenseApi.getSummary(selectedMonth), expenseApi.getBudgets(selectedMonth), expenseApi.getSummary(previousMonth(selectedMonth))]);
+      const [categoryData, expenseData, summaryData, budgetData, previousSummaryData, walletData] = await Promise.all([expenseApi.getCategories(), expenseApi.getExpenses(selectedMonth), expenseApi.getSummary(selectedMonth), expenseApi.getBudgets(selectedMonth), expenseApi.getSummary(previousMonth(selectedMonth)), expenseApi.getWallets()]);
       setCategories(categoryData);
+      setWallets(walletData);
       setExpenses(expenseData);
       setSummary(summaryData);
       setPreviousSummary(previousSummaryData);
@@ -132,6 +135,7 @@ function Dashboard({
       setEditingExpense(null);
       setFormKey(key => key + 1);
       await loadDashboard();
+      setAnnualRefreshKey(key => key + 1);
       setNotice(t("İşlem kaydedildi."));
     } catch (saveError) {
       setError(saveError.message);
@@ -172,6 +176,7 @@ function Dashboard({
       await expenseApi.deleteExpense(expense.id);
       if (editingExpense?.id === expense.id) setEditingExpense(null);
       await loadDashboard();
+      setAnnualRefreshKey(key => key + 1);
       setNotice(t("İşlem silindi."));
     } catch (deleteError) {
       setError(deleteError.message);
@@ -223,6 +228,7 @@ function Dashboard({
 
         <div className="sidebar-section-label">{t("ÇALIŞMA ALANI")}</div>
         <a className="nav-link active" href="#dashboard"><span aria-hidden="true">▦</span>{" "}{t("Genel bakış")}</a>
+        <a className="nav-link" href="#wallets">{t("Cüzdanlar")}</a>
         <a className="nav-link" href="#budgets"><span aria-hidden="true">◷</span>{" "}{t("Bütçeler")}</a>
         <a className="nav-link" href="#savings"><span aria-hidden="true">◎</span>{" "}{t("Birikim hedefleri")}</a>
         <a className="nav-link" href="#recurring"><span aria-hidden="true">↻</span>{" "}{t("Düzenli işlemler")}</a>
@@ -262,7 +268,8 @@ function Dashboard({
         {notice && <div className="alert success-alert" role="status">{translateMessage(notice)}</div>}
 
         <SummaryPanel summary={summary} previousSummary={previousSummary} previousMonthLabel={monthTitle(previousMonth(selectedMonth))} />
-        <div hidden={!showImport}><CsvImport categories={categories} onImported={async () => { await loadDashboard(); setAnnualRefreshKey(key => key + 1); }} /></div>
+        <div hidden={!showImport}><CsvImport wallets={wallets} categories={categories} onImported={async () => { await loadDashboard(); setAnnualRefreshKey(key => key + 1); }} /></div>
+        <WalletPanel wallets={wallets} onChanged={loadDashboard} />
         <AnnualReport refreshKey={annualRefreshKey} />
         <SavingsGoals />
         <BudgetPanel budgets={budgets} selectedMonth={selectedMonth} onSave={saveBudget} onDelete={deleteBudget} savingCategoryId={savingBudgetCategoryId} />
@@ -278,7 +285,7 @@ function Dashboard({
           setTypeFilter('ALL');
           setCategoryFilter('ALL');
         }} onEdit={setEditingExpense} onDelete={deleteExpense} />
-          <ExpenseForm key={formKey} categories={categories} selectedExpense={editingExpense} selectedMonth={selectedMonth} onSave={saveExpense} onCreateCategory={createCategory} onCancel={() => setEditingExpense(null)} isSaving={isSaving} />
+          <ExpenseForm key={formKey} wallets={wallets} categories={categories} selectedExpense={editingExpense} selectedMonth={selectedMonth} onSave={saveExpense} onCreateCategory={createCategory} onCancel={() => setEditingExpense(null)} isSaving={isSaving} />
         </div>
 
         <CategoryManager categories={categories} onUpdate={updateCategory} onDelete={deleteCategory} isLoading={isLoading} />

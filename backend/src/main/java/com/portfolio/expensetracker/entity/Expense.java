@@ -40,6 +40,12 @@ public class Expense {
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "wallet_id", nullable = false)
+    private Wallet wallet;
+    public Wallet getWallet() { return wallet; }
+    public void setWallet(Wallet wallet) { this.wallet = wallet; }
+
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private OffsetDateTime createdAt;
 
@@ -47,21 +53,23 @@ public class Expense {
     }
 
     public Expense(TransactionType type, BigDecimal amount, String description,
-                   LocalDate expenseDate, Category category) {
+                   LocalDate expenseDate, Category category, Wallet wallet) {
         this.type = type;
         this.amount = amount;
         this.description = description;
         this.expenseDate = expenseDate;
         this.category = category;
+        this.wallet = wallet;
     }
 
     public void update(TransactionType type, BigDecimal amount, String description,
-                       LocalDate expenseDate, Category category) {
+                       LocalDate expenseDate, Category category, Wallet wallet) {
         this.type = type;
         this.amount = amount;
         this.description = description;
         this.expenseDate = expenseDate;
         this.category = category;
+        this.wallet = wallet;
     }
 
     public Long getId() {

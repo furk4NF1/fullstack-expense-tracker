@@ -7,6 +7,8 @@ import java.util.Map;
 public final class Messages {
     private Messages() {}
     private static final Map<String,String> EN = Map.ofEntries(
+        Map.entry("Cüzdan bulunamadı.", "Wallet not found."),
+        Map.entry("Bu isimde bir cüzdan zaten var.", "A wallet with this name already exists."),
         Map.entry("E-posta adresi gerekli.", "Email address is required."),
         Map.entry("Hedef başka bir sekmede değişti. Listeyi yenileyip tekrar dene.", "This goal was changed in another tab. Refresh the list and try again."),
         Map.entry("Birikim hedefi bulunamadı.", "Savings goal not found."),

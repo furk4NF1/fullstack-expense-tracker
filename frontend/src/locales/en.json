@@ -312,5 +312,18 @@
   "Geçerli bir tarih yaz: YYYY-AA-GG veya GG.AA.YYYY.": "Enter a valid date: YYYY-MM-DD or DD.MM.YYYY.",
   "Açıklama 1–120 karakter olmalı.": "Description must contain 1–120 characters.",
   "Kategori eşleştirilmeli.": "Match a category.",
-  "Dosyayı UTF-8 CSV biçiminde kaydet.": "Save the file as UTF-8 CSV."
+  "Dosyayı UTF-8 CSV biçiminde kaydet.": "Save the file as UTF-8 CSV.",
+  "Cüzdanlar": "Wallets",
+  "Cüzdan": "Wallet",
+  "Genel hesap": "General account",
+  "Hesaplar ve cüzdanlar": "Accounts and wallets",
+  "Başlangıç bakiyesi": "Opening balance",
+  "Cüzdan adı": "Wallet name",
+  "Örn. Nakit veya banka hesabı": "e.g. Cash or bank account",
+  "Cüzdan oluştur": "Create wallet",
+  "Aktarılacak cüzdan": "Destination wallet",
+  "Tüm seçili satırlar bu cüzdana aktarılır. Cüzdanı değiştirirsen satırları yeniden seç.": "All selected rows go into this wallet. Select rows again after changing the wallet.",
+  "Bakiye, başlangıç tutarı ve tüm tarihlerdeki kayıtların toplamıdır. Başlangıç tutarı aylık gelir sayılmaz. Eski kayıtlar ve düzenli işlemler Genel hesapta tutulur.": "Balance includes the opening amount and records from all dates. Opening balances are not monthly income. Existing and recurring transactions use the General account.",
+  "Cüzdan bulunamadı.": "Wallet not found.",
+  "Bu isimde bir cüzdan zaten var.": "A wallet with this name already exists."
 }

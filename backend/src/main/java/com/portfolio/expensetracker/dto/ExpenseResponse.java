@@ -13,6 +13,8 @@ public record ExpenseResponse(
         LocalDate expenseDate,
         Long categoryId,
         String categoryName,
-        String categoryColor
+        String categoryColor,
+        Long walletId,
+        String walletName
 ) {
 }

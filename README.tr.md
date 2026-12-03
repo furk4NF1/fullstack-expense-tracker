@@ -183,3 +183,9 @@ Dil seçiminin yanındaki görünüm alanından Açık, Koyu veya Sistem seçile
 Tutar pozitif, en fazla iki ondalıklı ve binlik ayırıcısız olmalı; tarih YYYY-AA-GG veya GG.AA.YYYY olabilir. Bilinmeyen kategoriler mevcut kategorilerle eşleştirilir. Kayıtlar dosyadaki tarihlerine eklenir. Elektronik tablo koruması için eklenmiş tek tırnaklar metin olarak korunur.
 
 Tür, tutar, açıklama, tarih ve kategori birebir aynıysa kayıt atlanır. Tüm seçili satırlar sunucuda doğrulanır; herhangi bir hata aktarımın tamamını geri alır. Hesap ayrımı, tekrar gönderme ve eşzamanlı aktarım kontrolleri vardır. Gerçekte aynı olan ayrı işlemler normal formdan elle eklenebilir.
+
+## Cüzdanlar (ilk aşama)
+
+Nakit veya banka hesabı gibi cüzdanlar oluşturabilir, pozitif veya sıfır başlangıç bakiyesi belirleyebilirsin. Bakiyeler başlangıç tutarı ve **gelecek tarihler dahil tüm kayıtlar** üzerinden hesaplanır; başlangıç tutarı aylık/yıllık gelir raporuna eklenmez. Eski işlemler V7 geçişiyle tutarları ve tarihleri korunarak kişisel Genel hesaba bağlanır.
+
+İşlem eklerken/düzenlerken cüzdan seçilebilir. CSV aktarımı seçilen cüzdana yapılır; tekrar kontrolü cüzdana göre yapılır. Beş sütunlu CSV çıktısı cüzdan bilgisini saklamaz; içe aktarırken hedef cüzdan seçilir. Düzenli işlemler şimdilik Genel hesaba eklenir; oluşan işlemler düzenlenerek taşınabilir. Birikim hedefleri cüzdan bakiyesinden bağımsızdır. Hesaplar arası aktarım, cüzdan düzenleme ve silme sonraki aşamalardır. Veritabanını yükseltmeden önce yedekle.

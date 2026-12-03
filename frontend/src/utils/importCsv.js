@@ -58,10 +58,10 @@ function validDate(value) {
   return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === iso ? iso : null;
 }
 export const importFingerprint = row => JSON.stringify([
-  row.type, Number(row.amount).toFixed(2), row.description.trim(), row.expenseDate, String(row.categoryId)
+  row.type, Number(row.amount).toFixed(2), row.description.trim(), row.expenseDate, String(row.categoryId), String(row.walletId ?? '')
 ]);
 
-export function previewImportRows(records, categories, existing = [], mappings = {}) {
+export function previewImportRows(records, categories, existing = [], mappings = {}, walletId) {
   const seen = new Set(existing.map(importFingerprint));
   return records.map(record => {
     const errors = [];
@@ -77,7 +77,7 @@ export function previewImportRows(records, categories, existing = [], mappings =
     if (!expenseDate) errors.push('Geçerli bir tarih yaz: YYYY-AA-GG veya GG.AA.YYYY.');
     if (!record.description || record.description.length > 120) errors.push('Açıklama 1–120 karakter olmalı.');
     if (!categories.some(category => category.id === categoryId)) errors.push('Kategori eşleştirilmeli.');
-    const payload = { type, amount, description: record.description, expenseDate, categoryId };
+    const payload = { type, amount, description: record.description, expenseDate, categoryId, ...(walletId ? { walletId: Number(walletId) } : {}) };
     const fingerprint = importFingerprint(payload);
     const duplicate = errors.length === 0 && seen.has(fingerprint);
     if (!errors.length) seen.add(fingerprint);

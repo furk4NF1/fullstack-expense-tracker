@@ -34,3 +34,11 @@ test('rejects malformed quote, annual export, header-only file and too many rows
   assert.throws(() => parseImportCsv(header));
   assert.throws(() => parseImportCsv(header + 'Gider;1;Test;2026-11-01;Gıda\n'.repeat(501)));
 });
+
+test('CSV repeat detection is scoped to the destination wallet', () => {
+  const parsed = parseImportCsv(header + 'Gider;12,50;Test;2026-11-01;Gıda');
+  const existing = previewImportRows(parsed, categories, [], {}, 10)[0].payload;
+  assert.equal(previewImportRows(parsed, categories, [existing], {}, 10)[0].duplicate, true);
+  assert.equal(previewImportRows(parsed, categories, [existing], {}, 11)[0].duplicate, false);
+  assert.equal(previewImportRows(parsed, categories, [], {}, 11)[0].payload.walletId, 11);
+});

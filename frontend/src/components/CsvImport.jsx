@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { t, translateMessage } from '../i18n.js';
+import { walletLabel } from './WalletPanel.jsx';
 import { expenseApi } from '../api/expenseApi.js';
 import { MAX_CSV_BYTES, parseImportCsv, previewImportRows } from '../utils/importCsv.js';
 
-export default function CsvImport({ categories, onImported }) {
+export default function CsvImport({ categories, wallets, onImported }) {
+  const [destination, setDestination] = useState('');
+  const walletId = Number(destination || wallets.find(wallet => wallet.defaultWallet)?.id);
   const [records, setRecords] = useState([]);
   const [existing, setExisting] = useState([]);
   const [mappings, setMappings] = useState({});
@@ -15,7 +18,7 @@ export default function CsvImport({ categories, onImported }) {
   const generation = useRef(0);
   const input = useRef(null);
   useEffect(() => () => { generation.current++; }, []);
-  const rows = useMemo(() => previewImportRows(records, categories, existing, mappings), [records, categories, existing, mappings]);
+  const rows = useMemo(() => previewImportRows(records, categories, existing, mappings, walletId), [records, categories, existing, mappings, walletId]);
   const eligible = rows.filter(row => !row.errors.length && !row.duplicate);
   const chosen = eligible.filter(row => selected.has(row.row));
   const categoryNames = [...new Set(records.map(row => row.categoryName))];
@@ -34,7 +37,7 @@ export default function CsvImport({ categories, onImported }) {
       const parsed = parseImportCsv(text);
       const saved = await expenseApi.getAllExpenses();
       if (id !== generation.current) return;
-      const preview = previewImportRows(parsed, categories, saved);
+      const preview = previewImportRows(parsed, categories, saved, {}, walletId);
       setExisting(saved); setRecords(parsed); setFileName(file.name);
       setSelected(new Set(preview.filter(row => !row.errors.length && !row.duplicate).map(row => row.row)));
     } catch (failure) { if (id === generation.current) setError(failure.message); }
@@ -43,7 +46,7 @@ export default function CsvImport({ categories, onImported }) {
   function mapCategory(name, value) {
     const next = { ...mappings, [name]: value };
     setMappings(next);
-    const preview = previewImportRows(records, categories, existing, next);
+    const preview = previewImportRows(records, categories, existing, next, walletId);
     setSelected(new Set(preview.filter(row => !row.errors.length && !row.duplicate).map(row => row.row)));
   }
   async function importSelected() {
@@ -75,6 +78,10 @@ export default function CsvImport({ categories, onImported }) {
       <button type="button" className="text-button" onClick={sample}>{t('Örnek CSV indir')}</button></div>
     <p className="savings-note">{t('UTF-8 CSV, en fazla 1 MB ve 500 işlem. Türkçe veya İngilizce aylık dışa aktarma dosyaları desteklenir. Excel dosyanı CSV olarak kaydet.')}</p>
     <p className="savings-note">{t('Kayıtlar dosyadaki tarihlere eklenir. Önizleme kayıt oluşturmaz; yalnızca seçip onayladığın satırlar aktarılır.')}</p>
+    <label className="csv-file-label">{t("Aktarılacak cüzdan")}<select disabled={busy} value={walletId || ""} onChange={e => { setDestination(e.target.value); setSelected(new Set()); }}>
+      {wallets.map(wallet => <option key={wallet.id} value={wallet.id}>{walletLabel(wallet)}</option>)}
+    </select></label>
+    <p className="savings-note">{t("Tüm seçili satırlar bu cüzdana aktarılır. Cüzdanı değiştirirsen satırları yeniden seç.")}</p>
     <label className="csv-file-label">{t('CSV dosyası seç')}
       <input ref={input} type="file" accept=".csv,text/csv" disabled={busy} onChange={event => readFile(event.target.files?.[0])} />
     </label>

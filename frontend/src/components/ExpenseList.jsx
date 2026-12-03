@@ -70,7 +70,7 @@ export default function ExpenseList({
         }} aria-hidden="true" />
               <div className="expense-description">
                 <strong>{expense.description}</strong>
-                <span>{expense.categoryName} · {formatDate(expense.expenseDate)}</span>
+                <span>{expense.categoryName} · {formatDate(expense.expenseDate)} · {expense.walletName === "Genel hesap" ? t("Genel hesap") : expense.walletName}</span>
               </div>
               <strong className={`expense-amount ${expense.type === 'INCOME' ? 'positive' : ''}`}>
                 {expense.type === 'INCOME' ? '+' : '−'}{formatMoney(expense.amount)}

@@ -27,12 +27,14 @@ public class AuthService {
     private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;
     private final PasswordEncoder passwordEncoder;
+    private final com.portfolio.expensetracker.repository.WalletRepository wallets;
 
     public AuthService(UserRepository userRepository, CategoryRepository categoryRepository,
-                       PasswordEncoder passwordEncoder) {
+                       PasswordEncoder passwordEncoder, com.portfolio.expensetracker.repository.WalletRepository wallets) {
         this.userRepository = userRepository;
         this.categoryRepository = categoryRepository;
         this.passwordEncoder = passwordEncoder;
+        this.wallets = wallets;
     }
 
     @Transactional
@@ -51,6 +53,7 @@ public class AuthService {
         User user = userRepository.save(new User(normalizedEmail, passwordEncoder.encode(password)));
         userRepository.lockPendingLegacyAccount().ifPresent(legacyUser -> {
             categoryRepository.transferOwnership(legacyUser.getId(), user);
+            wallets.transferOwnership(legacyUser.getId(), user);
             userRepository.delete(legacyUser);
         });
 
@@ -60,6 +63,8 @@ public class AuthService {
                     .toList();
             categoryRepository.saveAll(defaults);
         }
+        if (wallets.findByOwner_IdAndDefaultWalletTrue(user.getId()).isEmpty())
+            wallets.save(new com.portfolio.expensetracker.entity.Wallet(user, "Genel hesap", java.math.BigDecimal.ZERO, true));
         return user;
     }
 }
