@@ -325,5 +325,21 @@
   "Tüm seçili satırlar bu cüzdana aktarılır. Cüzdanı değiştirirsen satırları yeniden seç.": "All selected rows go into this wallet. Select rows again after changing the wallet.",
   "Bakiye, başlangıç tutarı ve tüm tarihlerdeki kayıtların toplamıdır. Başlangıç tutarı aylık gelir sayılmaz. Eski kayıtlar ve düzenli işlemler Genel hesapta tutulur.": "Balance includes the opening amount and records from all dates. Opening balances are not monthly income. Existing and recurring transactions use the General account.",
   "Cüzdan bulunamadı.": "Wallet not found.",
-  "Bu isimde bir cüzdan zaten var.": "A wallet with this name already exists."
+  "Bu isimde bir cüzdan zaten var.": "A wallet with this name already exists.",
+  "Cüzdanlar arası transfer": "Transfer between wallets",
+  "Bir cüzdandan diğerine aktar. Toplam paran ve gelir-gider raporların değişmez. Bu yalnızca bir takip kaydıdır; bankadan para göndermez.": "Move money between wallets without changing your total balance or income and expense reports. This records a transfer; it does not send money from your bank.",
+  "Transfer için en az iki cüzdan oluştur.": "Create at least two wallets to transfer between them.",
+  "Kaynak cüzdan": "From wallet",
+  "Hedef cüzdan": "To wallet",
+  "Transfer tutarı": "Transfer amount",
+  "Transfer tarihi": "Transfer date",
+  "Transfer açıklaması (isteğe bağlı)": "Transfer note (optional)",
+  "Transferi kaydet": "Record transfer",
+  "Eksik geçmiş kayıtları için eksi bakiyeye izin verilir. Bakiyeler, ileri tarihli kayıtlar dahil tüm transferleri içerir.": "Negative balances are allowed to accommodate incomplete historical records. Balances include all transfers, including future-dated ones.",
+  "Transfer kaydedildi.": "Transfer recorded.",
+  "Transfer geçmişi": "Transfer history",
+  "Henüz transfer yok.": "No transfers yet.",
+  "İki farklı cüzdan seçmelisin.": "Choose two different wallets.",
+  "Transfer tarihi 1900–9999 yılları arasında olmalı.": "Transfer date must be between years 1900 and 9999.",
+  "Bu transfer isteği farklı bilgilerle zaten kullanılmış.": "This transfer request was already used with different details."
 }

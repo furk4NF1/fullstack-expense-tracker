@@ -14,8 +14,9 @@ public class WalletService {
     private final WalletRepository wallets;
     private final ExpenseRepository expenses;
     private final EntityManager em;
-    public WalletService(WalletRepository wallets, ExpenseRepository expenses, EntityManager em) {
-        this.wallets = wallets; this.expenses = expenses; this.em = em;
+    private final WalletTransferRepository transfers;
+    public WalletService(WalletRepository wallets, ExpenseRepository expenses, EntityManager em, WalletTransferRepository transfers) {
+        this.wallets = wallets; this.expenses = expenses; this.em = em; this.transfers = transfers;
     }
     public record Request(@NotBlank @Size(max=80) String name,
                           @NotNull @DecimalMin("0") @Digits(integer=10, fraction=2) BigDecimal openingBalance) {}
@@ -30,6 +31,10 @@ public class WalletService {
         var totals = new HashMap<Long, BigDecimal>();
         for (var e : expenses.findByCategory_Owner_IdOrderByExpenseDateDescIdDesc(ownerId))
             totals.merge(e.getWallet().getId(), e.getType() == TransactionType.INCOME ? e.getAmount() : e.getAmount().negate(), BigDecimal::add);
+        for (var transfer : transfers.findByOwner_IdOrderByTransferDateDescIdDesc(ownerId)) {
+            totals.merge(transfer.getSource().getId(), transfer.getAmount().negate(), BigDecimal::add);
+            totals.merge(transfer.getDestination().getId(), transfer.getAmount(), BigDecimal::add);
+        }
         return wallets.findByOwner_IdOrderByIdAsc(ownerId).stream().map(w -> new Response(w.getId(), w.getName(), w.isDefaultWallet(), w.getOpeningBalance(),
                 w.getOpeningBalance().add(totals.getOrDefault(w.getId(), BigDecimal.ZERO)))).toList();
     }

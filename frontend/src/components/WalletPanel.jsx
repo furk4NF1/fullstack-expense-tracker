@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { t, translateMessage } from '../i18n.js';
 import { expenseApi } from '../api/expenseApi.js';
 import { formatMoney } from './ExpenseList.jsx';
+import WalletTransfers from './WalletTransfers.jsx';
 export const walletLabel = wallet => wallet.defaultWallet ? t('Genel hesap') : wallet.name;
 
 export default function WalletPanel({ wallets, onChanged }) {
@@ -30,5 +31,6 @@ export default function WalletPanel({ wallets, onChanged }) {
       <button className="primary-button" disabled={busy || !name.trim()}>{t('Cüzdan oluştur')}</button>
     </form>
     {error && <p className="alert error-alert" role="alert">{translateMessage(error)}</p>}
+    <WalletTransfers wallets={wallets} onChanged={onChanged} />
   </section>;
 }

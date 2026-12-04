@@ -569,3 +569,16 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .wallet-form label { display: flex; flex: 1 1 160px; flex-direction: column; gap: 6px; font-size: 12px; }
 .wallet-form input, .csv-file-label select { min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--canvas); color: var(--ink); }
 .wallet-form button { padding: 10px 18px; }
+
+.wallet-transfers { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+.wallet-transfer-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
+.wallet-transfer-form label { display: flex; flex-direction: column; gap: 7px; font-size: 12px; min-width: 0; }
+.wallet-transfer-form input, .wallet-transfer-form select { min-width: 0; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--canvas); color: var(--ink); }
+.wallet-transfer-form .transfer-description { grid-column: 1 / -1; }
+.wallet-transfer-form button { justify-self: start; padding: 11px 18px; }
+.transfer-history { list-style: none; padding: 0; max-height: 360px; overflow-y: auto; }
+.transfer-history li { display: flex; justify-content: space-between; align-items: start; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.transfer-history li div { min-width: 0; overflow-wrap: anywhere; }
+.transfer-history li > strong { white-space: nowrap; }
+.transfer-history p { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+@media (max-width: 560px) { .wallet-transfer-form { grid-template-columns: 1fr; } .transfer-history li { flex-wrap: wrap; } }

@@ -7,6 +7,9 @@ import java.util.Map;
 public final class Messages {
     private Messages() {}
     private static final Map<String,String> EN = Map.ofEntries(
+        Map.entry("Bu transfer isteği farklı bilgilerle zaten kullanılmış.", "This transfer request was already used with different details."),
+        Map.entry("Transfer tarihi 1900–9999 yılları arasında olmalı.", "Transfer date must be between years 1900 and 9999."),
+        Map.entry("İki farklı cüzdan seçmelisin.", "Choose two different wallets."),
         Map.entry("Cüzdan bulunamadı.", "Wallet not found."),
         Map.entry("Bu isimde bir cüzdan zaten var.", "A wallet with this name already exists."),
         Map.entry("E-posta adresi gerekli.", "Email address is required."),
