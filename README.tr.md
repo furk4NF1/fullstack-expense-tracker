@@ -188,7 +188,7 @@ Tür, tutar, açıklama, tarih ve kategori birebir aynıysa kayıt atlanır. Tü
 
 Nakit veya banka hesabı gibi cüzdanlar oluşturabilir, pozitif veya sıfır başlangıç bakiyesi belirleyebilirsin. Bakiyeler başlangıç tutarı ve **gelecek tarihler dahil tüm kayıtlar** üzerinden hesaplanır; başlangıç tutarı aylık/yıllık gelir raporuna eklenmez. Eski işlemler V7 geçişiyle tutarları ve tarihleri korunarak kişisel Genel hesaba bağlanır.
 
-İşlem eklerken/düzenlerken cüzdan seçilebilir. CSV aktarımı seçilen cüzdana yapılır; tekrar kontrolü cüzdana göre yapılır. Beş sütunlu CSV çıktısı cüzdan bilgisini saklamaz; içe aktarırken hedef cüzdan seçilir. Düzenli işlemler şimdilik Genel hesaba eklenir; oluşan işlemler düzenlenerek taşınabilir. Birikim hedefleri cüzdan bakiyesinden bağımsızdır. Cüzdan düzenleme ve silme sonraki aşamalardır. Veritabanını yükseltmeden önce yedekle.
+İşlem eklerken/düzenlerken cüzdan seçilebilir. CSV aktarımı seçilen cüzdana yapılır; tekrar kontrolü cüzdana göre yapılır. Beş sütunlu CSV çıktısı cüzdan bilgisini saklamaz; içe aktarırken hedef cüzdan seçilir. Düzenli işlemler şablonda seçilen cüzdana eklenir. Birikim hedefleri cüzdan bakiyesinden bağımsızdır. Cüzdan düzenleme ve silme sonraki aşamalardır. Veritabanını yükseltmeden önce yedekle.
 
 
 ## Cüzdanlar arası transfer
@@ -198,3 +198,8 @@ Kendi iki cüzdanın arasında tutar, tarih ve isteğe bağlı açıklamayla tra
 V8 yalnızca transfer tablosu ekler; eski kayıtları değiştirmez. İstek tekrarlarında aynı UUID ve içerik ikinci kayıt oluşturmaz, farklı içerikle aynı UUID 409 döndürür. Kaynak/hedef farklı ve kullanıcıya ait olmalıdır. Giriş ve CSRF koruması uygulanır. Yükseltmeden önce veritabanını yedekle.
 
 API bütünleştirme testi için sunucuyu **geçici test veritabanı/şemasıyla** başlatıp `python tests/wallet_transfers.py http://127.0.0.1:18080` çalıştır. Test iki örnek kullanıcı oluşturur; hesap ayrımı, bakiye toplamı, raporlar ve eşzamanlı tekrarları kontrol eder. Gerçek veritabanında çalıştırma.
+
+
+## Düzenli işlemlerde cüzdan seçimi
+
+Düzenli işlemlerde cüzdan seçilebilir. V9, eski şablonları kullanıcılarının Genel hesabına bağlar; daha önce oluşturulan işlemleri değiştirmez. Cüzdan değişikliği sonraki oluşturulan kayıtlara uygulanır; aynı ayı tekrar uygulamak ikinci kayıt oluşturmaz. API oluşturma isteğinde `walletId` yoksa Genel hesap, güncellemede yoksa mevcut cüzdan kullanılır. Başkasına ait cüzdan seçilemez.

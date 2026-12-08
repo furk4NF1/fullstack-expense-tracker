@@ -341,5 +341,7 @@
   "Henüz transfer yok.": "No transfers yet.",
   "İki farklı cüzdan seçmelisin.": "Choose two different wallets.",
   "Transfer tarihi 1900–9999 yılları arasında olmalı.": "Transfer date must be between years 1900 and 9999.",
-  "Bu transfer isteği farklı bilgilerle zaten kullanılmış.": "This transfer request was already used with different details."
+  "Bu transfer isteği farklı bilgilerle zaten kullanılmış.": "This transfer request was already used with different details.",
+  "Bakiye, başlangıç tutarı ve tüm tarihlerdeki kayıtların toplamıdır. Başlangıç tutarı aylık gelir sayılmaz. Düzenli işlemler seçtiğin cüzdana eklenir.": "Balance includes the opening amount and records from all dates. Opening balances are not monthly income. Recurring transactions use your selected wallet.",
+  "Cüzdan değişikliği yalnızca bundan sonra oluşturulacak işlemleri etkiler. Önceki kayıtlar değişmez.": "Changing the wallet only affects transactions created from now on. Existing records remain unchanged."
 }

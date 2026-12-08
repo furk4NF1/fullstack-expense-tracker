@@ -48,14 +48,15 @@ public class RecurringTransactionService {
     public RecurringTransactionResponse create(Long ownerId, RecurringTransactionRequest request) {
         Category category = findCategory(ownerId, request.categoryId());
         return toResponse(recurringRepository.save(new RecurringTransaction(category, request.type(), request.amount(),
-                request.description().trim(), request.dayOfMonth())));
+                request.description().trim(), request.dayOfMonth(), wallets.resolve(ownerId, request.walletId()))));
     }
 
     @Transactional
     public RecurringTransactionResponse update(Long ownerId, Long id, RecurringTransactionRequest request) {
         RecurringTransaction recurring = lockRecurring(ownerId, id);
         Category category = findCategory(ownerId, request.categoryId());
-        recurring.update(category, request.type(), request.amount(), request.description().trim(), request.dayOfMonth());
+        recurring.update(category, request.type(), request.amount(), request.description().trim(), request.dayOfMonth(),
+                request.walletId() == null ? recurring.getWallet() : wallets.resolve(ownerId, request.walletId()));
         return toResponse(recurring);
     }
 
@@ -87,7 +88,7 @@ public class RecurringTransactionService {
         }
         int day = Math.min(recurring.getDayOfMonth(), month.lengthOfMonth());
         Expense expense = expenseRepository.save(new Expense(recurring.getType(), recurring.getAmount(),
-                recurring.getDescription(), month.atDay(day), recurring.getCategory(), wallets.resolve(recurring.getCategory().getOwner().getId(), null)));
+                recurring.getDescription(), month.atDay(day), recurring.getCategory(), recurring.getWallet()));
         applicationRepository.save(new RecurringTransactionApplication(recurring, month.atDay(1), expense));
         return new RecurringApplyResponse(true, expense.getId());
     }
@@ -106,6 +107,6 @@ public class RecurringTransactionService {
         Category category = recurring.getCategory();
         return new RecurringTransactionResponse(recurring.getId(), recurring.getType(), recurring.getAmount(),
                 recurring.getDescription(), category.getId(), category.getName(), category.getColor(),
-                recurring.getDayOfMonth());
+                recurring.getDayOfMonth(), recurring.getWallet().getId(), recurring.getWallet().getName(), recurring.getWallet().isDefaultWallet());
     }
 }

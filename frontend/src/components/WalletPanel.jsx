@@ -20,7 +20,7 @@ export default function WalletPanel({ wallets, onChanged }) {
   }
   return <section className="panel wallet-panel" id="wallets" aria-labelledby="wallet-title">
     <h2 id="wallet-title">{t('Hesaplar ve cüzdanlar')}</h2>
-    <p className="savings-note">{t('Bakiye, başlangıç tutarı ve tüm tarihlerdeki kayıtların toplamıdır. Başlangıç tutarı aylık gelir sayılmaz. Eski kayıtlar ve düzenli işlemler Genel hesapta tutulur.')}</p>
+    <p className="savings-note">{t('Bakiye, başlangıç tutarı ve tüm tarihlerdeki kayıtların toplamıdır. Başlangıç tutarı aylık gelir sayılmaz. Düzenli işlemler seçtiğin cüzdana eklenir.')}</p>
     <div className="wallet-grid">{wallets.map(wallet => <article className="wallet-card" key={wallet.id}>
       <h3>{walletLabel(wallet)}</h3><strong>{formatMoney(wallet.balance)}</strong>
       <p>{t('Başlangıç bakiyesi')}: {formatMoney(wallet.openingBalance)}</p>

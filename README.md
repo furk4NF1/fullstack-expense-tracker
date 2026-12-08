@@ -185,7 +185,7 @@ Frontend regression checks: `node --test src/i18n.test.js src/theme.test.js src/
 
 Create named cash/bank wallets with a non-negative opening balance. Balances include opening funds plus income minus expenses across **all recorded dates**, including future dates. Opening funds do not contribute to monthly income or annual reports. Existing records migrate to a per-user General account without changing their amounts or dates. The legacy-account adoption path transfers wallets together with categories.
 
-Choose a wallet when creating or editing a transaction. CSV imports use a selected destination wallet; duplicate detection includes that wallet. Existing five-column CSV exports do not preserve wallet assignments; select the intended wallet when importing. Recurring transactions currently use General account, and their generated transactions can be moved by editing them. Savings goals remain independent of wallet balances. Wallet editing and deletion are not included yet.
+Choose a wallet when creating or editing a transaction. CSV imports use a selected destination wallet; duplicate detection includes that wallet. Existing five-column CSV exports do not preserve wallet assignments; select the intended wallet when importing. Recurring transactions use the wallet selected in their template. Savings goals remain independent of wallet balances. Wallet editing and deletion are not included yet.
 
 `GET /api/wallets` lists the signed-in user's balances. `POST /api/wallets` accepts `{ "name": "Cash", "openingBalance": 100 }`. Expense requests accept optional `walletId`: omitted IDs use General account for creation and preserve the wallet for updates. Foreign wallet IDs are rejected. Migration V7 is additive; back up your database before upgrading.
 
@@ -197,3 +197,8 @@ Record a transfer between two wallets you own, with an amount, date and optional
 V8 adds a transfer table without rewriting existing records. `GET /api/wallet-transfers` returns only the signed-in user's history. `POST /api/wallet-transfers` accepts `sourceWalletId`, `destinationWalletId`, `amount` (0.01–9999999999.99, at most two decimal places), `transferDate` (1900–9999), `description` (up to 200 characters, may be empty), and a UUID `requestId`. The same request ID and payload returns the original transfer on retry; reusing it with different details returns 409. Both wallets must belong to the caller and must differ. Session authentication and CSRF protection apply.
 
 Integration check (Python standard library): start the backend against a **disposable database/schema**, then run `python tests/wallet_transfers.py http://127.0.0.1:18080`. The script creates two synthetic users and verifies ownership, validation, balance conservation, unchanged reports, and concurrent retry protection. Never run it against a production database.
+
+
+## Wallets for recurring transactions
+
+Recurring templates now store a wallet. V9 assigns existing templates to their owner's General account without changing previously generated transactions. Creating a template without `walletId` uses General account; updating without it preserves the current wallet. Explicit IDs must belong to the signed-in user. Applying one or all templates uses each selected wallet. Changing the template wallet never moves past transactions and does not bypass the once-per-month guard.

@@ -274,7 +274,7 @@ function Dashboard({
         <SavingsGoals />
         <BudgetPanel budgets={budgets} selectedMonth={selectedMonth} onSave={saveBudget} onDelete={deleteBudget} savingCategoryId={savingBudgetCategoryId} />
 
-        <RecurringTransactions categories={categories} selectedMonth={selectedMonth} monthLabel={monthTitle(selectedMonth)} onApplied={async () => {
+        <RecurringTransactions wallets={wallets} categories={categories} selectedMonth={selectedMonth} monthLabel={monthTitle(selectedMonth)} onApplied={async () => {
         await loadDashboard();
         setAnnualRefreshKey(key => key + 1);
       }} />

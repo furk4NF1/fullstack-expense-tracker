@@ -7,10 +7,12 @@ const emptyForm = () => ({
   description: '',
   amount: '',
   categoryId: '',
+  walletId: '',
   dayOfMonth: '1'
 });
 export default function RecurringTransactions({
   categories,
+  wallets = [],
   selectedMonth,
   monthLabel,
   onApplied
@@ -56,6 +58,7 @@ export default function RecurringTransactions({
       description: template.description,
       amount: String(template.amount),
       categoryId: String(template.categoryId),
+      walletId: String(template.walletId),
       dayOfMonth: String(template.dayOfMonth)
     });
     setEditingId(template.id);
@@ -85,6 +88,7 @@ export default function RecurringTransactions({
         description,
         amount: Number(form.amount),
         categoryId: Number(form.categoryId),
+        walletId: Number(form.walletId || wallets.find(wallet => wallet.defaultWallet)?.id),
         dayOfMonth: Number(form.dayOfMonth)
       };
       if (editingId === null) await expenseApi.createRecurringTransaction(payload);else await expenseApi.updateRecurringTransaction(editingId, payload);
@@ -155,6 +159,7 @@ export default function RecurringTransactions({
           }} aria-hidden="true" />
                 <div className="recurring-item-detail">
                   <strong>{template.description}</strong>
+                  <span>{t("Cüzdan")}: {template.defaultWallet ? t("Genel hesap") : template.walletName}</span>
                   <span>{t("{0} · Her ayın {1}. günü · {2}", [category?.name ?? template.categoryName, template.dayOfMonth, template.type === "INCOME" ? t("Gelir") : t("Gider")])}</span>
                 </div>
                 <strong className={template.type === 'INCOME' ? 'recurring-amount income' : 'recurring-amount'}>
@@ -174,7 +179,11 @@ export default function RecurringTransactions({
       setNotice('');
     }}>{t("+ Düzenli işlem ekle")}</button> : <form className="recurring-form" onSubmit={save}>
           <h3>{editingId === null ? t("Yeni düzenli işlem") : t("Düzenli işlemi düzenle")}</h3>
+          <p className="recurring-copy">{t("Cüzdan değişikliği yalnızca bundan sonra oluşturulacak işlemleri etkiler. Önceki kayıtlar değişmez.")}</p>
           <div className="recurring-form-grid">
+            <label>{t("Cüzdan")}<select name="walletId" value={form.walletId || String(wallets.find(wallet => wallet.defaultWallet)?.id || '')} onChange={updateField} required disabled={busy}>
+              {wallets.map(wallet => <option key={wallet.id} value={wallet.id}>{wallet.defaultWallet ? t("Genel hesap") : wallet.name}</option>)}
+            </select></label>
             <label>{t("İşlem türü")}<select name="type" value={form.type} onChange={updateField} required>
                 <option value="EXPENSE">{t("Gider")}</option><option value="INCOME">{t("Gelir")}</option>
               </select>
@@ -193,7 +202,7 @@ export default function RecurringTransactions({
           </div>
           {categories.length === 0 && <p className="recurring-error">{t("Önce bir kategori oluştur.")}</p>}
           <div className="recurring-form-actions">
-            <button className="primary-button" type="submit" disabled={busy || categories.length === 0}>
+            <button className="primary-button" type="submit" disabled={busy || categories.length === 0 || wallets.length === 0}>
               {busy ? t("Kaydediliyor…") : editingId === null ? t("Ekle") : t("Kaydet")}
             </button>
             <button className="text-button" type="button" disabled={busy} onClick={closeForm}>{t("Vazgeç")}</button>
