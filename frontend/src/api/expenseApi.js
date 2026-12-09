@@ -40,6 +40,7 @@ async function request(path, options = {}) {
   return body;
 }
 export const expenseApi = {
+  getWalletStatement: (id, filters) => request(`/wallets/${id}/statement?${new URLSearchParams(Object.entries(filters).filter(([, value]) => value !== ''))}`),
   getWalletTransfers: () => request('/wallet-transfers'),
   createWalletTransfer: transfer => request('/wallet-transfers', { method: 'POST', body: JSON.stringify(transfer) }),
   getWallets: () => request('/wallets'),

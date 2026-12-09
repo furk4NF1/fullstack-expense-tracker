@@ -202,3 +202,14 @@ Integration check (Python standard library): start the backend against a **dispo
 ## Wallets for recurring transactions
 
 Recurring templates now store a wallet. V9 assigns existing templates to their owner's General account without changing previously generated transactions. Creating a template without `walletId` uses General account; updating without it preserves the current wallet. Explicit IDs must belong to the signed-in user. Applying one or all templates uses each selected wallet. Changing the template wallet never moves past transactions and does not bypass the once-per-month guard.
+
+
+## Wallet details and statements
+
+Open **Activity and statement** on a wallet. The read-only, owner-scoped `GET /api/wallets/{id}/statement` merges transactions and incoming/outgoing transfers in date order. Optional `from`/`to` dates are inclusive (1900–9999); `type` accepts ALL, INCOME, EXPENSE, TRANSFER_IN or TRANSFER_OUT; `search` matches descriptions (up to 200 characters). Without date bounds, future-dated records are included.
+
+Opening period balance includes the wallet opening amount and all movements before `from`. Closing balance and money in/out cover the entire date range, including transfers. Type/search filters narrow only the rows, never the actual running balance or date-range totals. On the same date, transactions precede transfers, then IDs ascend; this is a deterministic accounting display, not an intraday timestamp. Editing/deleting source records changes the recalculated statement. Statements use a repeatable-read snapshot and do not mutate data.
+
+CSV exports include applied filters, totals and all matching rows; user text is escaped against spreadsheet formulas. They are statement reports, not import files. **PDF / Print** opens the browser's print dialog: choose **Save as PDF** for a dedicated landscape statement with repeated table headers, including every matching row. The print layout excludes the dashboard and account email. PDF is generated locally by the browser without uploading data.
+
+Checks: `node --test src/utils/statementExport.test.js` in frontend; `python tests/wallet_statements.py http://127.0.0.1:18080` against a disposable test database/schema only (creates synthetic users and records). No database migration is needed for this feature.

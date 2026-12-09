@@ -203,3 +203,14 @@ API bütünleştirme testi için sunucuyu **geçici test veritabanı/şemasıyla
 ## Düzenli işlemlerde cüzdan seçimi
 
 Düzenli işlemlerde cüzdan seçilebilir. V9, eski şablonları kullanıcılarının Genel hesabına bağlar; daha önce oluşturulan işlemleri değiştirmez. Cüzdan değişikliği sonraki oluşturulan kayıtlara uygulanır; aynı ayı tekrar uygulamak ikinci kayıt oluşturmaz. API oluşturma isteğinde `walletId` yoksa Genel hesap, güncellemede yoksa mevcut cüzdan kullanılır. Başkasına ait cüzdan seçilemez.
+
+
+## Cüzdan detayı ve hesap ekstresi
+
+Cüzdan kartındaki **Hareketler ve ekstre** düğmesi gelir, gider ve transferleri tarih sırasıyla gösterir. Başlangıç/bitiş günleri dahildir. Dönem başı bakiyesi başlangıç tutarı ve önceki hareketleri, dönem sonu bakiyesi seçilen aralığın tüm hareketlerini kapsar. Tür ve açıklama filtreleri yalnızca listeyi daraltır; gerçek bakiyeleri ve dönem özetini değiştirmez. Para girişi/çıkışı transferleri de içerir; gelir-gider raporu değildir. Tarih sınırı verilmezse gelecek kayıtlar da dahil edilir.
+
+Aynı tarihte önce gelir/gider, sonra transferler kayıt numarasına göre sıralanır; gün içi saat bilgisi iddiası yoktur. Kaynak kayıtlar düzenlenirse/silinirse ekstre yeniden hesaplanır. Yalnızca oturum sahibinin cüzdanına erişilebilir; özellik veri değiştirmez ve yeni veritabanı geçişi gerektirmez.
+
+CSV çıktısı filtreleri, dönem özetini ve eşleşen tüm satırları içerir; metinler formül çalıştırmaya karşı korunur. Bu rapor CSV içe aktarma dosyası değildir. **PDF / Yazdır** ile tarayıcı penceresinden **PDF olarak kaydet** seçilir. Yatay sayfa, tekrarlanan sütun başlıkları ve tüm filtrelenmiş satırlar kullanılır; uygulamanın diğer bölümleri yazdırılmaz. Veriler üçüncü bir servise gönderilmez.
+
+Test: geçici test veritabanında `python tests/wallet_statements.py http://127.0.0.1:18080`; frontend içinde `node --test src/utils/statementExport.test.js`.
