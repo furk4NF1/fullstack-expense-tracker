@@ -8,6 +8,12 @@ React, Java Spring Boot ve PostgreSQL ile hazırlanan katmanlı bir web uygulama
 
 ## Özellikler
 
+### Finans çalışma alanı
+
+Yeni arayüzde Genel bakış, İşlemler, Cüzdanlar, Planlama, Raporlar ve Kategoriler üst menüden açılır. Ana ekran, tüm tarihlerdeki cüzdan bakiyesini seçilen ayın gelir-gider farkından ayrı gösterir. Bütçeler, birikim hedefleri ve düzenli işlemler Planlama altında toplanır. Mevcut `#wallets`, `#budgets`, `#savings` ve `#recurring` bağlantıları çalışmaya devam eder. Türkçe/İngilizce ve açık/koyu/sistem tercihleri korunur. Hareketi azaltma tercihi desteklenir; bölüm değiştirirken tamamlanmamış form değerleri bellekte tutulur.
+
+### Finans araçları
+
 - Gelir ve gider ekleme, düzenleme ve silme
 - Kategori ekleme, adını ve rengini düzenleme
 - Kullanılmayan kategorileri silme; harcama veya bütçede kullanılan kategoriler korunur

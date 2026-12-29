@@ -32,7 +32,8 @@ export default function AuthScreen({
     }
   }
   if (recovering) return <PasswordRecovery onBack={() => setRecovering(false)} />;
-  return <main className="auth-page">
+  return <main className="auth-page finance-auth">
+      <div className="auth-story"><span className="hero-kicker">{t('KİŞİSEL FİNANS')}</span><h2>{t('Küçük adımlar.')}<br /><em>{t('Daha güçlü yarınlar.')}</em></h2><p>{t('Hesapların, günlük hareketlerin ve gelecek planların. Hepsi aynı yerde.')}</p><div className="auth-orbit" aria-hidden="true"><span>₺</span><i /><i /></div><span className="auth-story-caption">{t('BUGÜNÜ YÖNET, YARINI PLANLA')}</span></div>
       <section className="auth-card" aria-labelledby="auth-title">
         <a className="brand auth-brand" href="#top" aria-label={t("Harcama Defterim")}>
           <span className="brand-mark" aria-hidden="true">₺</span>

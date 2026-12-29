@@ -6,6 +6,12 @@ A personal finance application built with **Java Spring Boot, React and PostgreS
 
 ## Features
 
+### Finance workspace
+
+The responsive interface uses horizontal navigation for Overview, Transactions, Wallets, Planning, Reports and Categories. The overview separates the all-time wallet balance from the selected month's net income and expenses. Planning groups budgets, savings goals and recurring transactions. Existing `#wallets`, `#budgets`, `#savings` and `#recurring` links continue to work. English/Turkish and light/dark/system preferences are retained, with reduced-motion support for transitions. Switching sections keeps unfinished form values in memory.
+
+### Financial tools
+
 - Account registration, session-based sign-in and sign-out
 - Ownership checks for each account's financial records
 - Income and expense creation, editing, deletion, search and category filtering
